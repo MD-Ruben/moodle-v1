@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* Couleurs ES BTP */
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-400: #4ade80;
+  --color-primary-500: #16a34a;
+  --color-primary-600: #15803d;
+  --color-primary-700: #166534;
+  --color-primary-800: #14532d;
+  --color-primary-900: #052e16;
+
+  --color-secondary-50: #fff7ed;
+  --color-secondary-100: #ffedd5;
+  --color-secondary-200: #fed7aa;
+  --color-secondary-300: #fdba74;
+  --color-secondary-400: #fb923c;
+  --color-secondary-500: #f97316;
+  --color-secondary-600: #ea580c;
+  --color-secondary-700: #c2410c;
+  --color-secondary-800: #9a3412;
+  --color-secondary-900: #7c2d12;
+
+  --color-accent-50: #fefce8;
+  --color-accent-100: #fef9c3;
+  --color-accent-200: #fef08a;
+  --color-accent-300: #fde047;
+  --color-accent-400: #facc15;
+  --color-accent-500: #eab308;
+  --color-accent-600: #ca8a04;
+  --color-accent-700: #a16207;
+  --color-accent-800: #854d0e;
+  --color-accent-900: #713f12;
+}
+
+@layer base {
+  body {
+    @apply bg-gradient-to-br from-gray-50 via-white to-primary-50 text-gray-900 font-primary antialiased;
+    background-attachment: fixed;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Composants révolutionnaires ES BTP */
+  .btn-hero {
+    @apply relative overflow-hidden bg-gradient-to-r from-primary-600 to-secondary-500 text-white font-bold px-8 py-4 rounded-2xl text-lg shadow-2xl hover:shadow-glow transition-all duration-500 hover:scale-105 hover:-translate-y-1 active:scale-95;
+  }
+
+  .btn-hero::before {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-r from-secondary-500 to-accent-500 opacity-0 transition-opacity duration-500;
+  }
+
+  .btn-hero:hover::before {
+    @apply opacity-100;
+  }
+
+  .btn-hero span {
+    @apply relative z-10;
+  }
+
+  .btn-secondary-modern {
+    @apply relative overflow-hidden border-2 border-gray-300 text-gray-700 font-semibold px-8 py-4 rounded-2xl text-lg bg-white hover:border-primary-500 hover:text-primary-600 transition-all duration-500 hover:scale-105 hover:-translate-y-1;
+  }
+
+  .btn-secondary-modern::before {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-r from-primary-50 to-secondary-50 opacity-0 transition-opacity duration-500;
+  }
+
+  .btn-secondary-modern:hover::before {
+    @apply opacity-100;
+  }
+
+  .card-glass {
+    @apply bg-white/80 backdrop-blur-xl border border-white/20 rounded-3xl shadow-card hover:shadow-card-hover transition-all duration-500 hover:scale-105 hover:-translate-y-2;
+  }
+
+  .card-3d {
+    @apply bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-card hover:shadow-card-hover transition-all duration-500 hover:scale-105 hover:-translate-y-2 border border-gray-100;
+  }
+
+  .card-gradient {
+    @apply bg-gradient-to-br from-primary-50 via-secondary-50 to-accent-50 rounded-3xl shadow-card hover:shadow-card-hover transition-all duration-500 hover:scale-105 hover:-translate-y-2 border border-primary-200/50;
+  }
+
+  .card-morph {
+    @apply bg-white rounded-3xl shadow-card hover:shadow-card-hover transition-all duration-500 hover:scale-105 hover:-translate-y-2 border border-gray-100 animate-morph;
+  }
+
+  .input-modern {
+    @apply bg-white/80 backdrop-blur-sm border-2 border-gray-200 hover:border-primary-400 focus:border-primary-500 transition-all duration-300 rounded-2xl px-6 py-4 text-gray-900 placeholder:text-gray-500 font-medium shadow-sm hover:shadow-md;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-600 via-secondary-500 to-accent-500 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-primary {
+    @apply bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-secondary {
+    @apply bg-gradient-to-r from-secondary-500 to-secondary-600 bg-clip-text text-transparent;
+  }
+
+  .gradient-border {
+    @apply relative;
+  }
+
+  .gradient-border::before {
+    content: "";
+    @apply absolute inset-0 rounded-3xl p-[2px] bg-gradient-to-r from-primary-500 via-secondary-500 to-accent-500;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .floating-element {
+    @apply animate-float;
+  }
+
+  .shimmer-effect {
+    @apply relative overflow-hidden;
+  }
+
+  .shimmer-effect::before {
+    content: "";
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer;
+  }
+
+  .glassmorphism {
+    @apply bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl;
+  }
+
+  .hero-gradient {
+    @apply bg-gradient-hero;
+  }
+
+  .mesh-gradient {
+    @apply bg-gradient-mesh;
+  }
+
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(22, 163, 74, 0.5);
+  }
+
+  .text-glow-orange {
+    text-shadow: 0 0 20px rgba(249, 115, 22, 0.5);
+  }
+
+  .text-glow-yellow {
+    text-shadow: 0 0 20px rgba(234, 179, 8, 0.5);
+  }
+
+  .logo-es-btp {
+    @apply relative w-12 h-12 bg-gradient-to-br from-primary-600 to-secondary-500 rounded-2xl flex items-center justify-center shadow-glow overflow-hidden;
+  }
+
+  .logo-es-btp::before {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-r from-white/20 to-transparent;
+  }
+
+  .logo-es-btp .es {
+    @apply absolute top-1 left-1 text-white font-bold text-lg z-10;
+  }
+
+  .logo-es-btp .btp {
+    @apply absolute bottom-1 right-1 text-white font-bold text-lg z-10;
+  }
+
+  .logo-es-btp .line {
+    @apply absolute bottom-2 left-2 w-8 h-1 bg-accent-400 rounded-full;
+  }
+
+  .logo-es-btp .line-2 {
+    @apply absolute bottom-1 left-1 w-6 h-1 bg-accent-400 rounded-full;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-600 to-secondary-500 bg-clip-text text-transparent;
+  }
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100 rounded-full;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gradient-to-b from-primary-600 to-secondary-500 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gradient-to-b from-primary-700 to-secondary-600;
+}
+
+/* NextUI Overrides */
+[data-nextui-color-scheme="light"] {
+  --nextui-colors-primary: 22 163 74;
+  --nextui-colors-secondary: 249 115 22;
+  --nextui-colors-accent: 234 179 8;
+}
+
+[data-nextui-color-scheme="dark"] {
+  --nextui-colors-primary: 34 197 94;
+  --nextui-colors-secondary: 251 146 60;
+  --nextui-colors-accent: 250 204 21;
+}
