@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { 
   ArrowLeft,
   Search,
-  Plus,
   MessageSquare,
   Pin,
   Clock,
@@ -18,7 +17,9 @@ import {
   Tag,
   Shield,
   BookOpen,
-  GraduationCap
+  GraduationCap,
+  Send,
+  Reply
 } from 'lucide-react'
 import { 
   Input,
@@ -29,7 +30,6 @@ import {
   Chip,
   Select,
   SelectItem,
-  Divider,
   Modal,
   ModalContent,
   ModalHeader,
@@ -59,13 +59,16 @@ export default function GeneralForumPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState('recent')
-  const {isOpen, onOpen, onOpenChange} = useDisclosure()
+  const {isOpen, onOpenChange} = useDisclosure()
   const [newDiscussion, setNewDiscussion] = useState({
     title: '',
     content: '',
     category: 'Sécurité',
     tags: ''
   })
+  const [expandedThread, setExpandedThread] = useState<number | null>(null)
+  const [replyText, setReplyText] = useState('')
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false)
 
   // Mock data - discussions fictives
   const mockThreads: ForumThread[] = [
@@ -207,16 +210,6 @@ export default function GeneralForumPage() {
                 <p className="text-sm font-semibold text-gray-600">Discussions de la communauté</p>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
-              <Button 
-                color="success" 
-                startContent={<Plus className="w-4 h-4" />}
-                onPress={onOpen}
-                className="bg-gradient-to-r from-green-600 to-green-700 shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-                Nouvelle discussion
-              </Button>
-            </div>
           </div>
         </div>
       </header>
@@ -343,10 +336,11 @@ export default function GeneralForumPage() {
               transition={{ duration: 0.6, delay: index * 0.05 }}
             >
               <Card 
-                className={`cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-[1.02] ${
+                className={`transition-all duration-300 hover:shadow-xl ${
                   thread.hasNewPosts ? 'border-l-4 border-l-green-500 bg-gradient-to-r from-green-50/50 to-transparent' : ''
-                } bg-white/90 backdrop-blur-sm border border-white/50 w-full`}
-                isPressable
+                } bg-white/90 backdrop-blur-sm border border-white/50 w-full ${
+                  expandedThread === thread.id ? 'shadow-xl' : 'hover:scale-[1.02]'
+                }`}
               >
                 <CardBody className="p-6">
                   <div className="flex items-start space-x-4">
@@ -425,9 +419,84 @@ export default function GeneralForumPage() {
                             <span>{thread.likes}</span>
                           </div>
                         </div>
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          color="primary"
+                          startContent={<Reply className="w-4 h-4" />}
+                          onPress={() => setExpandedThread(expandedThread === thread.id ? null : thread.id)}
+                          className="hover:bg-blue-100 transition-colors duration-300"
+                        >
+                          Répondre
+                        </Button>
                       </div>
                     </div>
                   </div>
+
+                  {/* Reply Section - Only show when thread is expanded */}
+                  {expandedThread === thread.id && (
+                    <div className="mt-6 pt-6 border-t border-gray-200">
+                      <div className="flex items-start space-x-4">
+                        <Avatar 
+                          name="Vous"
+                          className="bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg"
+                          size="md"
+                        />
+                        <div className="flex-1">
+                          <div className="bg-gray-50 rounded-xl p-4 mb-3">
+                            <Textarea
+                              placeholder="Tapez votre réponse ici..."
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              variant="flat"
+                              minRows={3}
+                              classNames={{
+                                input: "bg-transparent",
+                                inputWrapper: "bg-transparent shadow-none"
+                              }}
+                            />
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <div className="text-sm text-gray-500">
+                              Répondre à "{thread.title}"
+                            </div>
+                            <div className="flex space-x-2">
+                              <Button
+                                size="sm"
+                                variant="flat"
+                                onPress={() => {
+                                  setExpandedThread(null)
+                                  setReplyText('')
+                                }}
+                              >
+                                Annuler
+                              </Button>
+                              <Button
+                                size="sm"
+                                color="primary"
+                                onPress={async () => {
+                                  if (!replyText.trim()) return
+                                  setIsSubmittingReply(true)
+                                  // Simulation d'envoi
+                                  await new Promise(resolve => setTimeout(resolve, 1000))
+                                  console.log('Reply sent:', { threadId: thread.id, reply: replyText })
+                                  setReplyText('')
+                                  setExpandedThread(null)
+                                  setIsSubmittingReply(false)
+                                }}
+                                isDisabled={!replyText.trim()}
+                                isLoading={isSubmittingReply}
+                                startContent={!isSubmittingReply && <Send className="w-4 h-4" />}
+                                className="bg-gradient-to-r from-green-600 to-green-700 text-white"
+                              >
+                                {isSubmittingReply ? 'Envoi...' : 'Répondre'}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </CardBody>
               </Card>
             </motion.div>
@@ -449,14 +518,9 @@ export default function GeneralForumPage() {
             <p className="text-gray-600 mb-6">
               Essayez de modifier vos critères de recherche ou commencez une nouvelle discussion.
             </p>
-            <Button 
-              color="success" 
-              startContent={<Plus className="w-4 h-4" />}
-              onPress={onOpen}
-              className="bg-gradient-to-r from-green-600 to-green-700 shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              Créer une nouvelle discussion
-            </Button>
+            <p className="text-gray-500">
+              Aucune discussion ne correspond à vos critères de recherche.
+            </p>
           </motion.div>
         )}
       </div>
