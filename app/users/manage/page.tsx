@@ -10,7 +10,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  MoreVertical,
   Users,
   Mail,
   Phone,
@@ -24,11 +23,39 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { 
+  Modal, 
+  ModalContent, 
+  ModalHeader, 
+  ModalBody, 
+  ModalFooter,
+  Button,
+  Input,
+  Select,
+  SelectItem,
+  useDisclosure
+} from '@nextui-org/react'
 
 export default function ManageUsersPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedRole, setSelectedRole] = useState('all')
   const [selectedUsers, setSelectedUsers] = useState<number[]>([])
+  const {isOpen, onOpen, onOpenChange} = useDisclosure()
+  const {isOpen: isViewOpen, onOpen: onViewOpen, onOpenChange: onViewOpenChange} = useDisclosure()
+  const {isOpen: isEditOpen, onOpen: onEditOpen, onOpenChange: onEditOpenChange} = useDisclosure()
+  const {isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange} = useDisclosure()
+  
+  const [newUser, setNewUser] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    role: 'student',
+    department: ''
+  })
+  
+  const [selectedUser, setSelectedUser] = useState<any>(null)
+  const [editUser, setEditUser] = useState<any>(null)
 
   // Mock data
   const users = [
@@ -174,13 +201,13 @@ export default function ManageUsersPage() {
             </div>
             
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/users/create"
+              <Button
+                onPress={onOpen}
                 className="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>Nouvel utilisateur</span>
-              </Link>
+              </Button>
               
               <button className="flex items-center space-x-2 bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-2xl hover:bg-gray-50 transition-all duration-300 shadow-lg font-semibold">
                 <Download className="w-4 h-4" />
@@ -205,30 +232,40 @@ export default function ManageUsersPage() {
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
             <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
-                  type="text"
-                  placeholder="Rechercher par nom, email..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                />
-              </div>
+              <Input
+                type="text"
+                placeholder="Rechercher par nom, email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                startContent={<Search className="text-gray-400 w-5 h-5" />}
+                variant="bordered"
+                className="w-full"
+                classNames={{
+                  input: "pl-2",
+                  inputWrapper: "rounded-2xl border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
+                }}
+              />
             </div>
             
             {/* Role Filter */}
             <div className="lg:w-64">
-              <select
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
+              <Select
+                selectedKeys={[selectedRole]}
+                onSelectionChange={(keys) => {
+                  const selectedKey = Array.from(keys)[0] as string
+                  setSelectedRole(selectedKey)
+                }}
+                variant="bordered"
+                placeholder="Filtrer par rôle"
+                classNames={{
+                  trigger: "rounded-2xl border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
+                }}
               >
-                <option value="all">Tous les rôles</option>
-                <option value="student">Étudiants</option>
-                <option value="teacher">Enseignants</option>
-                <option value="admin">Administrateurs</option>
-              </select>
+                <SelectItem key="all" value="all">Tous les rôles</SelectItem>
+                <SelectItem key="student" value="student">Étudiants</SelectItem>
+                <SelectItem key="teacher" value="teacher">Enseignants</SelectItem>
+                <SelectItem key="admin" value="admin">Administrateurs</SelectItem>
+              </Select>
             </div>
           </div>
         </motion.div>
@@ -352,18 +389,42 @@ export default function ManageUsersPage() {
                       
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center space-x-2">
-                          <button className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-300">
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="light"
+                            onPress={() => {
+                              setSelectedUser(user)
+                              onViewOpen()
+                            }}
+                            className="text-gray-400 hover:text-green-600 hover:bg-green-50"
+                          >
                             <Eye className="w-4 h-4" />
-                          </button>
-                          <button className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-all duration-300">
+                          </Button>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="light"
+                            onPress={() => {
+                              setEditUser({...user})
+                              onEditOpen()
+                            }}
+                            className="text-gray-400 hover:text-green-600 hover:bg-green-50"
+                          >
                             <Edit className="w-4 h-4" />
-                          </button>
-                          <button className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-300">
+                          </Button>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant="light"
+                            onPress={() => {
+                              setSelectedUser(user)
+                              onDeleteOpen()
+                            }}
+                            className="text-gray-400 hover:text-red-600 hover:bg-red-50"
+                          >
                             <Trash2 className="w-4 h-4" />
-                          </button>
-                          <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-all duration-300">
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </motion.tr>
@@ -394,6 +455,367 @@ export default function ManageUsersPage() {
           </div>
         </motion.div>
       </div>
+
+      {/* Modal for creating new user */}
+      <Modal 
+        isOpen={isOpen} 
+        onOpenChange={onOpenChange}
+        placement="top-center"
+        size="2xl"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                Créer un nouvel utilisateur
+              </ModalHeader>
+              <ModalBody>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    autoFocus
+                    label="Prénom"
+                    placeholder="Entrez le prénom"
+                    variant="bordered"
+                    value={newUser.firstName}
+                    onChange={(e) => setNewUser({...newUser, firstName: e.target.value})}
+                  />
+                  <Input
+                    label="Nom"
+                    placeholder="Entrez le nom"
+                    variant="bordered"
+                    value={newUser.lastName}
+                    onChange={(e) => setNewUser({...newUser, lastName: e.target.value})}
+                  />
+                  <Input
+                    label="Email"
+                    placeholder="email@exemple.com"
+                    type="email"
+                    variant="bordered"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                    className="md:col-span-2"
+                  />
+                  <Input
+                    label="Téléphone"
+                    placeholder="+33 6 12 34 56 78"
+                    type="tel"
+                    variant="bordered"
+                    value={newUser.phone}
+                    onChange={(e) => setNewUser({...newUser, phone: e.target.value})}
+                  />
+                  <Select
+                    label="Rôle"
+                    placeholder="Sélectionnez un rôle"
+                    variant="bordered"
+                    selectedKeys={[newUser.role]}
+                    onSelectionChange={(keys) => {
+                      const selectedKey = Array.from(keys)[0] as string
+                      setNewUser({...newUser, role: selectedKey})
+                    }}
+                  >
+                    <SelectItem key="student" value="student">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="w-4 h-4" />
+                        Étudiant
+                      </div>
+                    </SelectItem>
+                    <SelectItem key="teacher" value="teacher">
+                      <div className="flex items-center gap-2">
+                        <BookOpen className="w-4 h-4" />
+                        Enseignant
+                      </div>
+                    </SelectItem>
+                    <SelectItem key="admin" value="admin">
+                      <div className="flex items-center gap-2">
+                        <Shield className="w-4 h-4" />
+                        Administrateur
+                      </div>
+                    </SelectItem>
+                  </Select>
+                  <Input
+                    label="Département"
+                    placeholder="Ex: Gros Œuvre, Second Œuvre..."
+                    variant="bordered"
+                    value={newUser.department}
+                    onChange={(e) => setNewUser({...newUser, department: e.target.value})}
+                    className="md:col-span-2"
+                  />
+                </div>
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="danger" 
+                  variant="flat" 
+                  onPress={onClose}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  color="primary" 
+                  onPress={() => {
+                    // Here you would typically save the user
+                    console.log('Creating user:', newUser)
+                    // Reset form
+                    setNewUser({
+                      firstName: '',
+                      lastName: '',
+                      email: '',
+                      phone: '',
+                      role: 'student',
+                      department: ''
+                    })
+                    onClose()
+                  }}
+                  className="bg-green-600 text-white"
+                >
+                  Créer
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+
+      {/* Modal for viewing user details */}
+      <Modal 
+        isOpen={isViewOpen} 
+        onOpenChange={onViewOpenChange}
+        placement="top-center"
+        size="2xl"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                Détails de l'utilisateur
+              </ModalHeader>
+              <ModalBody>
+                {selectedUser && (
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-xl">
+                      <div className="w-16 h-16 bg-green-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <span className="text-white font-bold text-lg">
+                          {selectedUser.firstName[0]}{selectedUser.lastName[0]}
+                        </span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-900">{selectedUser.firstName} {selectedUser.lastName}</h3>
+                        <p className="text-gray-600">{getRoleLabel(selectedUser.role)}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Email</label>
+                        <p className="text-gray-900">{selectedUser.email}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Téléphone</label>
+                        <p className="text-gray-900">{selectedUser.phone}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Département</label>
+                        <p className="text-gray-900">{selectedUser.department}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Statut</label>
+                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          selectedUser.status === 'active'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}>
+                          {selectedUser.status === 'active' ? 'Actif' : 'Inactif'}
+                        </span>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Date d'inscription</label>
+                        <p className="text-gray-900">{selectedUser.joinDate}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-700">Dernière connexion</label>
+                        <p className="text-gray-900">{selectedUser.lastLogin}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="primary" 
+                  onPress={onClose}
+                  className="bg-green-600 text-white"
+                >
+                  Fermer
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+
+      {/* Modal for editing user */}
+      <Modal 
+        isOpen={isEditOpen} 
+        onOpenChange={onEditOpenChange}
+        placement="top-center"
+        size="2xl"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                Modifier l'utilisateur
+              </ModalHeader>
+              <ModalBody>
+                {editUser && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input
+                      label="Prénom"
+                      placeholder="Entrez le prénom"
+                      variant="bordered"
+                      value={editUser.firstName}
+                      onChange={(e) => setEditUser({...editUser, firstName: e.target.value})}
+                    />
+                    <Input
+                      label="Nom"
+                      placeholder="Entrez le nom"
+                      variant="bordered"
+                      value={editUser.lastName}
+                      onChange={(e) => setEditUser({...editUser, lastName: e.target.value})}
+                    />
+                    <Input
+                      label="Email"
+                      placeholder="email@exemple.com"
+                      type="email"
+                      variant="bordered"
+                      value={editUser.email}
+                      onChange={(e) => setEditUser({...editUser, email: e.target.value})}
+                      className="md:col-span-2"
+                    />
+                    <Input
+                      label="Téléphone"
+                      placeholder="+33 6 12 34 56 78"
+                      type="tel"
+                      variant="bordered"
+                      value={editUser.phone}
+                      onChange={(e) => setEditUser({...editUser, phone: e.target.value})}
+                    />
+                    <Select
+                      label="Rôle"
+                      placeholder="Sélectionnez un rôle"
+                      variant="bordered"
+                      selectedKeys={[editUser.role]}
+                      onSelectionChange={(keys) => {
+                        const selectedKey = Array.from(keys)[0] as string
+                        setEditUser({...editUser, role: selectedKey})
+                      }}
+                    >
+                      <SelectItem key="student" value="student">
+                        <div className="flex items-center gap-2">
+                          <GraduationCap className="w-4 h-4" />
+                          Étudiant
+                        </div>
+                      </SelectItem>
+                      <SelectItem key="teacher" value="teacher">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="w-4 h-4" />
+                          Enseignant
+                        </div>
+                      </SelectItem>
+                      <SelectItem key="admin" value="admin">
+                        <div className="flex items-center gap-2">
+                          <Shield className="w-4 h-4" />
+                          Administrateur
+                        </div>
+                      </SelectItem>
+                    </Select>
+                    <Input
+                      label="Département"
+                      placeholder="Ex: Gros Œuvre, Second Œuvre..."
+                      variant="bordered"
+                      value={editUser.department}
+                      onChange={(e) => setEditUser({...editUser, department: e.target.value})}
+                      className="md:col-span-2"
+                    />
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="danger" 
+                  variant="flat" 
+                  onPress={onClose}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  color="primary" 
+                  onPress={() => {
+                    // Here you would typically update the user
+                    console.log('Updating user:', editUser)
+                    onClose()
+                  }}
+                  className="bg-green-600 text-white"
+                >
+                  Sauvegarder
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+
+      {/* Modal for deleting user */}
+      <Modal 
+        isOpen={isDeleteOpen} 
+        onOpenChange={onDeleteOpenChange}
+        placement="top-center"
+        size="md"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                Confirmer la suppression
+              </ModalHeader>
+              <ModalBody>
+                {selectedUser && (
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Trash2 className="w-8 h-8 text-red-600" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      Supprimer l'utilisateur ?
+                    </h3>
+                    <p className="text-gray-600 mb-4">
+                      Êtes-vous sûr de vouloir supprimer <strong>{selectedUser.firstName} {selectedUser.lastName}</strong> ?
+                      Cette action est irréversible.
+                    </p>
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="default" 
+                  variant="flat" 
+                  onPress={onClose}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  color="danger" 
+                  onPress={() => {
+                    // Here you would typically delete the user
+                    console.log('Deleting user:', selectedUser)
+                    onClose()
+                  }}
+                >
+                  Supprimer
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   )
 }

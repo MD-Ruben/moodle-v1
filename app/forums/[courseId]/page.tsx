@@ -29,7 +29,14 @@ import {
   Select,
   SelectItem,
   Divider,
-  Progress
+  Progress,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Textarea,
+  useDisclosure
 } from '@nextui-org/react'
 
 interface CourseForumThread {
@@ -63,6 +70,13 @@ export default function CourseForumPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedType, setSelectedType] = useState('all')
   const [sortBy, setSortBy] = useState('recent')
+  const {isOpen, onOpen, onOpenChange} = useDisclosure()
+  const [newDiscussion, setNewDiscussion] = useState({
+    title: '',
+    content: '',
+    type: 'discussion',
+    moduleNumber: ''
+  })
 
   // Mock course data
   const courseInfo: CourseInfo = {
@@ -179,13 +193,13 @@ export default function CourseForumPage() {
   const getTypeConfig = (type: string) => {
     switch (type) {
       case 'question':
-        return { color: 'primary', label: 'Question', icon: '?' }
+        return { color: 'primary' as const, label: 'Question', icon: '?' }
       case 'discussion':
-        return { color: 'success', label: 'Discussion', icon: '💬' }
+        return { color: 'success' as const, label: 'Discussion', icon: '💬' }
       case 'announcement':
-        return { color: 'warning', label: 'Annonce', icon: '📢' }
+        return { color: 'warning' as const, label: 'Annonce', icon: '📢' }
       default:
-        return { color: 'default', label: type, icon: '●' }
+        return { color: 'default' as const, label: type, icon: '●' }
     }
   }
 
@@ -212,7 +226,12 @@ export default function CourseForumPage() {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <Button color="success" startContent={<Plus className="w-4 h-4" />}>
+              <Button 
+                color="success" 
+                startContent={<Plus className="w-4 h-4" />}
+                onPress={onOpen}
+                className="bg-gradient-to-r from-green-600 to-green-700 shadow-lg hover:shadow-xl transition-all duration-300"
+              >
                 Nouvelle discussion
               </Button>
             </div>
@@ -326,36 +345,48 @@ export default function CourseForumPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
+          className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8"
         >
-          <Card>
-            <CardBody className="text-center p-4">
-              <div className="text-2xl font-bold text-green-600 mb-1">{filteredThreads.length}</div>
-              <div className="text-sm text-gray-600">Discussions</div>
+          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white shadow-xl hover:shadow-2xl transition-shadow duration-300">
+            <CardBody className="text-center p-6">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <MessageSquare className="w-6 h-6" />
+              </div>
+              <div className="text-3xl font-bold mb-2">{filteredThreads.length}</div>
+              <div className="text-sm opacity-90 font-medium">Discussions</div>
             </CardBody>
           </Card>
-          <Card>
-            <CardBody className="text-center p-4">
-              <div className="text-2xl font-bold text-blue-600 mb-1">
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-xl hover:shadow-2xl transition-shadow duration-300">
+            <CardBody className="text-center p-6">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <span className="text-2xl">?</span>
+              </div>
+              <div className="text-3xl font-bold mb-2">
                 {filteredThreads.filter(t => t.type === 'question').length}
               </div>
-              <div className="text-sm text-gray-600">Questions</div>
+              <div className="text-sm opacity-90 font-medium">Questions</div>
             </CardBody>
           </Card>
-          <Card>
-            <CardBody className="text-center p-4">
-              <div className="text-2xl font-bold text-orange-600 mb-1">
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-xl hover:shadow-2xl transition-shadow duration-300">
+            <CardBody className="text-center p-6">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Clock className="w-6 h-6" />
+              </div>
+              <div className="text-3xl font-bold mb-2">
                 {filteredThreads.filter(t => t.type === 'question' && !t.isSolved).length}
               </div>
-              <div className="text-sm text-gray-600">Non résolues</div>
+              <div className="text-sm opacity-90 font-medium">Non résolues</div>
             </CardBody>
           </Card>
-          <Card>
-            <CardBody className="text-center p-4">
-              <div className="text-2xl font-bold text-purple-600 mb-1">
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-xl hover:shadow-2xl transition-shadow duration-300">
+            <CardBody className="text-center p-6">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <div className="text-3xl font-bold mb-2">
                 {filteredThreads.filter(t => t.hasNewPosts).length}
               </div>
-              <div className="text-sm text-gray-600">Nouveaux posts</div>
+              <div className="text-sm opacity-90 font-medium">Nouveaux posts</div>
             </CardBody>
           </Card>
         </motion.div>
@@ -370,20 +401,23 @@ export default function CourseForumPage() {
               transition={{ duration: 0.6, delay: index * 0.05 }}
             >
               <Card 
-                className={`cursor-pointer transition-all duration-300 hover:shadow-lg ${
-                  thread.hasNewPosts ? 'border-l-4 border-l-green-500 bg-green-50/30' : ''
-                }`}
+                className={`cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-[1.02] ${
+                  thread.hasNewPosts ? 'border-l-4 border-l-green-500 bg-gradient-to-r from-green-50/50 to-transparent' : ''
+                } bg-white/90 backdrop-blur-sm border border-white/50 w-full`}
                 isPressable
               >
                 <CardBody className="p-6">
                   <div className="flex items-start space-x-4">
                     {/* Type Icon */}
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold ${
-                      thread.type === 'question' ? 'bg-blue-500' :
-                      thread.type === 'discussion' ? 'bg-green-500' :
-                      'bg-orange-500'
+                    <div className={`relative w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg ${
+                      thread.type === 'question' ? 'bg-gradient-to-br from-blue-500 to-blue-600' :
+                      thread.type === 'discussion' ? 'bg-gradient-to-br from-green-500 to-green-600' :
+                      'bg-gradient-to-br from-orange-500 to-orange-600'
                     }`}>
                       {getTypeConfig(thread.type).icon}
+                      {thread.hasNewPosts && (
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></div>
+                      )}
                     </div>
 
                     {/* Content */}
@@ -413,7 +447,7 @@ export default function CourseForumPage() {
                       </div>
 
                       {/* Title */}
-                      <h3 className="text-lg font-bold text-gray-900 mb-2 hover:text-green-600 transition-colors">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2 hover:text-green-600 transition-colors leading-tight">
                         {thread.title}
                       </h3>
 
@@ -463,12 +497,161 @@ export default function CourseForumPage() {
             <p className="text-gray-600 mb-6">
               Soyez le premier à poser une question ou démarrer une discussion sur ce cours.
             </p>
-            <Button color="success" startContent={<Plus className="w-4 h-4" />}>
+            <Button 
+              color="success" 
+              startContent={<Plus className="w-4 h-4" />}
+              onPress={onOpen}
+              className="bg-gradient-to-r from-green-600 to-green-700 shadow-lg hover:shadow-xl transition-all duration-300"
+            >
               Créer une nouvelle discussion
             </Button>
           </motion.div>
         )}
       </div>
+
+      {/* Modal for creating new discussion */}
+      <Modal 
+        isOpen={isOpen} 
+        onOpenChange={onOpenChange}
+        placement="top-center"
+        size="3xl"
+        scrollBehavior="inside"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                <h2 className="text-xl font-bold">Créer une nouvelle discussion</h2>
+                <p className="text-sm text-gray-600">Partagez vos questions ou idées avec la classe</p>
+              </ModalHeader>
+              <ModalBody className="gap-6">
+                <div className="space-y-6">
+                  {/* Type Selection */}
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Type de discussion</label>
+                    <Select
+                      selectedKeys={[newDiscussion.type]}
+                      onSelectionChange={(keys) => {
+                        const selectedKey = Array.from(keys)[0] as string
+                        setNewDiscussion({...newDiscussion, type: selectedKey})
+                      }}
+                      variant="bordered"
+                      placeholder="Sélectionnez un type"
+                    >
+                      <SelectItem key="question" value="question">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 bg-blue-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                            ?
+                          </div>
+                          <div>
+                            <div className="font-medium">Question</div>
+                            <div className="text-xs text-gray-500">Posez une question au sujet du cours</div>
+                          </div>
+                        </div>
+                      </SelectItem>
+                      <SelectItem key="discussion" value="discussion">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center text-white text-sm">
+                            💬
+                          </div>
+                          <div>
+                            <div className="font-medium">Discussion</div>
+                            <div className="text-xs text-gray-500">Démarrez une conversation générale</div>
+                          </div>
+                        </div>
+                      </SelectItem>
+                    </Select>
+                  </div>
+
+                  {/* Module Number */}
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Module lié (optionnel)</label>
+                    <Select
+                      selectedKeys={newDiscussion.moduleNumber ? [newDiscussion.moduleNumber] : []}
+                      onSelectionChange={(keys) => {
+                        const selectedKey = Array.from(keys)[0] as string
+                        setNewDiscussion({...newDiscussion, moduleNumber: selectedKey})
+                      }}
+                      variant="bordered"
+                      placeholder="Choisir un module"
+                    >
+                      {Array.from({length: courseInfo.totalModules}, (_, i) => (
+                        <SelectItem key={`${i + 1}`} value={`${i + 1}`}>
+                          Module {i + 1}
+                        </SelectItem>
+                      ))}
+                    </Select>
+                  </div>
+
+                  {/* Title */}
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Titre *</label>
+                    <Input
+                      placeholder="Entrez un titre descriptif pour votre discussion"
+                      variant="bordered"
+                      value={newDiscussion.title}
+                      onChange={(e) => setNewDiscussion({...newDiscussion, title: e.target.value})}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Content */}
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">Contenu *</label>
+                    <Textarea
+                      placeholder="Décrivez votre question ou sujet de discussion en détail..."
+                      variant="bordered"
+                      value={newDiscussion.content}
+                      onChange={(e) => setNewDiscussion({...newDiscussion, content: e.target.value})}
+                      minRows={6}
+                      className="w-full"
+                    />
+                  </div>
+
+                  {/* Tips */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <h4 className="font-medium text-blue-900 mb-2">Conseils pour une bonne discussion :</h4>
+                    <ul className="text-sm text-blue-800 space-y-1">
+                      <li>• Soyez précis et descriptif dans votre titre</li>
+                      <li>• Fournissez suffisamment de contexte dans le contenu</li>
+                      <li>• Respectez les autres participants</li>
+                      <li>• Si c'est une question, mentionnez ce que vous avez déjà essayé</li>
+                    </ul>
+                  </div>
+                </div>
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="danger" 
+                  variant="flat" 
+                  onPress={onClose}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  color="primary" 
+                  onPress={() => {
+                    // Here you would typically save the discussion
+                    console.log('Creating discussion:', newDiscussion)
+                    // Reset form
+                    setNewDiscussion({
+                      title: '',
+                      content: '',
+                      type: 'discussion',
+                      moduleNumber: ''
+                    })
+                    onClose()
+                  }}
+                  className="bg-green-600 text-white"
+                  isDisabled={!newDiscussion.title.trim() || !newDiscussion.content.trim()}
+                >
+                  Publier la discussion
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   )
 }
