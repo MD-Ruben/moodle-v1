@@ -34,26 +34,26 @@ export default function HomePage() {
   const stats = [
     { 
       icon: Users, 
-      value: '250+', 
-      label: 'Étudiants actifs',
+      value: '50+', 
+      label: 'Établissements clients',
       gradient: 'from-[#0453cb] to-[#1b64d4]'
     },
     { 
       icon: BookOpen, 
-      value: '45', 
-      label: 'Cours disponibles',
+      value: '10K+', 
+      label: 'Étudiants formés',
       gradient: 'from-[#06b6d4] to-[#0891b2]'
     },
     { 
       icon: GraduationCap, 
-      value: '87%', 
-      label: 'Taux de réussite',
+      value: '95%', 
+      label: 'Satisfaction clients',
       gradient: 'from-[#10b981] to-[#059669]'
     },
     { 
       icon: TrendingUp, 
-      value: '+12%', 
-      label: 'Croissance mensuelle',
+      value: '+35%', 
+      label: 'Croissance annuelle',
       gradient: 'from-[#8b5cf6] to-[#7c3aed]'
     }
   ]
@@ -61,29 +61,29 @@ export default function HomePage() {
   const features = [
     {
       icon: BookOpen,
-      title: 'Cours Interactifs',
-      description: 'Apprentissage moderne avec vidéos, quiz et exercices pratiques adaptés aux métiers du BTP',
+      title: 'Plateforme Personnalisable',
+      description: 'Interface moderne entièrement adaptable aux besoins spécifiques de votre établissement',
       color: 'from-[#0453cb] to-[#1b64d4]',
       delay: 0.1
     },
     {
       icon: Users,
-      title: 'Communauté Active',
-      description: 'Échangez avec vos collègues et formateurs en temps réel dans un environnement collaboratif',
+      title: 'Support 24/7',
+      description: 'Assistance technique dédiée et support pédagogique pour accompagner votre succès','
       color: 'from-[#06b6d4] to-[#0891b2]',
       delay: 0.2
     },
     {
       icon: Building2,
-      title: 'Projets Concrets',
-      description: 'Mettez en pratique vos connaissances sur des chantiers réels avec nos partenaires',
+      title: 'Intégration Facile',
+      description: 'Déploiement rapide et migration sécurisée de vos contenus existants','
       color: 'from-[#10b981] to-[#059669]',
       delay: 0.3
     },
     {
       icon: Award,
-      title: 'Certifications Reconnues',
-      description: 'Obtenez des diplômes et certifications reconnus par l\'industrie du BTP',
+      title: 'Analytics Avancés',
+      description: 'Tableaux de bord détaillés pour suivre les performances et l\'engagement','
       color: 'from-[#8b5cf6] to-[#7c3aed]',
       delay: 0.4
     }
@@ -91,34 +91,34 @@ export default function HomePage() {
 
   const courses = [
     {
-      title: 'Gros Œuvre',
-      description: 'Fondations, structure et maçonnerie - Les bases solides de la construction',
-      progress: 85,
+      title: 'Université Technique',
+      description: 'Solution complète pour l\'enseignement supérieur technique et scientifique',
+      progress: 92,
       color: 'from-[#0453cb] to-[#1b64d4]',
       icon: Building2,
-      category: 'Construction',
-      duration: '40h',
-      students: 156
+      category: 'Établissement',
+      duration: 'SaaS',
+      students: '5.2K'
     },
     {
-      title: 'Second Œuvre',
-      description: 'Installations électriques, plomberie et finitions intérieures',
-      progress: 72,
+      title: 'École de Commerce',
+      description: 'Plateforme adaptée aux formations commerciales et management',
+      progress: 88,
       color: 'from-[#06b6d4] to-[#0891b2]',
       icon: Target,
-      category: 'Installation',
-      duration: '35h',
-      students: 134
+      category: 'Établissement',
+      duration: 'SaaS',
+      students: '3.7K'
     },
     {
-      title: 'Sécurité Chantier',
-      description: 'Normes de sécurité, prévention des risques et équipements de protection',
+      title: 'Centre de Formation',
+      description: 'Solution flexible pour la formation continue et professionnelle',
       progress: 95,
       color: 'from-[#10b981] to-[#059669]',
       icon: Shield,
-      category: 'Sécurité',
-      duration: '25h',
-      students: 203
+      category: 'Établissement',
+      duration: 'SaaS',
+      students: '2.1K'
     }
   ]
 
@@ -140,7 +140,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h1 className="text-2xl font-black text-[#111827]">KLASSCI</h1>
-                <p className="text-xs text-[#6b7280] font-medium">Plateforme Moodle BTP</p>
+                <p className="text-xs text-[#6b7280] font-medium">Solution SaaS Moodle</p>
               </div>
             </motion.div>
 
@@ -219,7 +219,7 @@ export default function HomePage() {
               className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0453cb]/10 to-[#1b64d4]/10 border border-[#0453cb]/20 px-6 py-3 rounded-full mb-8"
             >
               <Sparkles className="w-5 h-5 text-[#0453cb]" />
-              <span className="text-[#0453cb] font-semibold">Formation BTP de Nouvelle Génération</span>
+              <span className="text-[#0453cb] font-semibold">Solution SaaS de Formation en Ligne</span>
             </motion.div>
 
             {/* Titre Principal */}
@@ -228,12 +228,12 @@ export default function HomePage() {
                 KLASSCI Moodle
               </span>
               <br />
-              <span className="text-[#111827]">Formation BTP</span>
+              <span className="text-[#111827]">Solution SaaS</span>
             </h1>
             
             <p className="text-xl md:text-2xl text-[#6b7280] mb-12 leading-relaxed max-w-4xl mx-auto font-medium">
-              Découvrez une plateforme d'apprentissage révolutionnaire qui transforme 
-              la formation dans le bâtiment et les travaux publics avec des technologies de pointe
+              La solution SaaS Moodle complète pour les établissements d'enseignement. 
+              Transformez votre pédagogie avec une plateforme moderne et personnalisable.
             </p>
 
             {/* Call to Action */}
@@ -351,14 +351,14 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#06b6d4]/10 to-[#0891b2]/10 border border-[#06b6d4]/20 px-6 py-3 rounded-full mb-8">
               <Rocket className="w-5 h-5 text-[#06b6d4]" />
-              <span className="text-[#06b6d4] font-semibold">Cours Populaires</span>
+              <span className="text-[#06b6d4] font-semibold">Clients Satisfaits</span>
             </div>
 
             <h2 className="text-4xl md:text-5xl font-black mb-6 text-[#111827]">
-              <span className="bg-gradient-to-r from-[#06b6d4] to-[#0891b2] bg-clip-text text-transparent">Cours</span> Populaires
+              <span className="bg-gradient-to-r from-[#06b6d4] to-[#0891b2] bg-clip-text text-transparent">Nos Clients</span> Satisfaits
             </h2>
             <p className="text-xl text-[#6b7280] max-w-3xl mx-auto font-medium">
-              Découvrez nos formations les plus demandées dans le secteur du BTP
+              Découvrez comment nos établissements partenaires transforment leur pédagogie
             </p>
           </motion.div>
 
@@ -409,9 +409,9 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <Link href="/auth/login">
+                    <Link href="#contact">
                       <button className="w-full bg-gradient-to-r from-[#0453cb] to-[#1b64d4] text-white font-semibold py-4 rounded-xl hover:shadow-lg hover:shadow-[#0453cb]/25 transition-all duration-300 hover:scale-105">
-                        Commencer le cours
+                        Découvrir l'offre
                       </button>
                     </Link>
                   </div>
@@ -437,29 +437,104 @@ export default function HomePage() {
               <div className="relative z-10 text-center py-24 px-6">
                 <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm border border-white/30 px-6 py-3 rounded-full mb-8">
                   <Lightbulb className="w-5 h-5 text-white" />
-                  <span className="text-white font-semibold">Prêt à Transformer Votre Avenir ?</span>
+                  <span className="text-white font-semibold">Demandez une Démonstration</span>
                 </div>
 
                 <h2 className="text-4xl md:text-5xl font-black text-white mb-6">
-                  Rejoignez la Révolution BTP
+                  Prêt à Transformer Votre Établissement ?
                 </h2>
                 <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto font-medium">
-                  Rejoignez des milliers de professionnels qui ont déjà choisi 
-                  l'excellence avec KLASSCI Moodle
+                  Rejoignez plus de 50 établissements qui ont déjà choisi 
+                  l'excellence avec KLASSCI Moodle SaaS
                 </p>
-                <Link href="/auth/login">
+                <a href="#contact">
                   <motion.button 
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     className="bg-white text-[#0453cb] font-bold px-10 py-5 rounded-xl text-xl hover:shadow-2xl transition-all duration-300"
                   >
                     <div className="flex items-center space-x-2">
-                      <span>Commencer Maintenant</span>
+                      <span>Démarrer Maintenant</span>
                       <ArrowRight className="w-5 h-5" />
                     </div>
                   </motion.button>
-                </Link>
+                </a>
               </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 bg-gradient-to-r from-[#f8fafc] to-[#f1f5f9]">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0453cb]/10 to-[#1b64d4]/10 border border-[#0453cb]/20 px-6 py-3 rounded-full mb-8">
+              <Globe className="w-5 h-5 text-[#0453cb]" />
+              <span className="text-[#0453cb] font-semibold">Contactez-nous</span>
+            </div>
+
+            <h2 className="text-4xl md:text-5xl font-black mb-6 text-[#111827]">
+              Prêt à <span className="bg-gradient-to-r from-[#0453cb] to-[#1b64d4] bg-clip-text text-transparent">Démarrer</span> ?
+            </h2>
+            <p className="text-xl text-[#6b7280] max-w-3xl mx-auto font-medium mb-12">
+              Découvrez comment KLASSCI Moodle peut transformer votre établissement. 
+              Contactez notre équipe pour une démonstration personnalisée.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                viewport={{ once: true }}
+                className="bg-white border border-[#0453cb]/10 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                <div className="w-16 h-16 bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Phone className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold mb-4 text-[#111827]">Appelez-nous</h3>
+                <p className="text-[#6b7280] font-medium mb-4">Discutons de vos besoins</p>
+                <p className="text-[#0453cb] font-bold text-lg">+33 1 23 45 67 89</p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                viewport={{ once: true }}
+                className="bg-white border border-[#0453cb]/10 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                <div className="w-16 h-16 bg-gradient-to-r from-[#06b6d4] to-[#0891b2] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Mail className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold mb-4 text-[#111827]">Écrivez-nous</h3>
+                <p className="text-[#6b7280] font-medium mb-4">Réponse sous 24h</p>
+                <p className="text-[#06b6d4] font-bold text-lg">contact@klassci.com</p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                viewport={{ once: true }}
+                className="bg-white border border-[#0453cb]/10 rounded-2xl p-8 text-center shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                <div className="w-16 h-16 bg-gradient-to-r from-[#10b981] to-[#059669] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Calendar className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl font-bold mb-4 text-[#111827]">Planifier une démo</h3>
+                <p className="text-[#6b7280] font-medium mb-4">Découvrez en direct</p>
+                <button className="text-[#10b981] font-bold text-lg hover:underline">
+                  Réserver un créneau
+                </button>
+              </motion.div>
             </div>
           </motion.div>
         </div>
@@ -477,18 +552,18 @@ export default function HomePage() {
                 <span className="text-2xl font-black">KLASSCI</span>
               </div>
               <p className="text-[#9ca3af] leading-relaxed font-medium">
-                L'excellence dans la formation du bâtiment et des travaux publics. 
-                Une approche moderne et innovante pour former les professionnels de demain.
+                La solution SaaS Moodle de référence pour les établissements d'enseignement. 
+                Une plateforme moderne et évolutive pour réussir votre transformation digitale.
               </p>
             </div>
             
             <div>
-              <h3 className="font-bold mb-6 text-lg text-white">Formation</h3>
+              <h3 className="font-bold mb-6 text-lg text-white">Solution</h3>
               <ul className="space-y-3 text-[#9ca3af]">
-                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Cours en ligne</a></li>
-                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Certifications</a></li>
-                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Projets pratiques</a></li>
-                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Formation continue</a></li>
+                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Plateforme SaaS</a></li>
+                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Personnalisation</a></li>
+                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Intégrations</a></li>
+                <li><a href="#" className="hover:text-white transition-colors duration-300 font-medium">Migrations</a></li>
               </ul>
             </div>
             
@@ -522,7 +597,7 @@ export default function HomePage() {
           </div>
           
           <div className="border-t border-[#374151] mt-16 pt-8 text-center text-[#9ca3af]">
-            <p className="font-medium">&copy; 2025 KLASSCI Moodle. Tous droits réservés. | Formation d'excellence en BTP</p>
+            <p className="font-medium">&copy; 2025 KLASSCI Moodle. Tous droits réservés. | Solution SaaS Moodle de référence</p>
           </div>
         </div>
       </footer>
