@@ -1,0 +1,18 @@
+D'abord tu utilises sequential thinking 
+
+si c'est une grande modification je te demande tu vas prendre soin de verifier s'il y a un existant après tu vas toujours utiliser les composants reutilisables pour avoir un code clean et pas trop chargé dans un seul fichier je veux moins de ligne possible
+Avant modification tu m'expliques ce que tu as compris après analyse de mon prompt et de l'existant avant de faire des modifs
+
+Après modif surtout des nouveautés des nouveaux composants, routes, utils, modele, entité etc etc et donc les modifications de celles ci aussi tu updates les documentations
+
+Tu fais des recherches sur internet si le problème est repetitif
+
+Pour le front-end: tu ne peux pas essayer de tester et de récupérer les infos que les différentes pages ont et affcihent au front end ppour voir ce qui cloche
+
+n'hesite pas à créer des agents pour faire des tâches (task agent) en même temps si nécesaire
+
+Prends l'habitude de mettre des logs pour mieux diagnostiquer les problèmes
+
+JE veux rendre l'application fonctionnel donc pas de mock pas de mock pas de mock pas de mockpas de mock pas de mock pas de moc, tout doit venir de la base de données pour tester peu à peu l'application et que tout fonctionne, les api, les status s'il y a des données ou pas l'affichage de ces données récupérés les boutons d'action pour CREATE, UPDATE, READ, DELETE
+
+Pour les design n"oublie pas c'est le liquidglass, tu peux faire des recherches sur internet pour encore mieux améliorer le liquidglass effect et trouver de bonnes pratiques

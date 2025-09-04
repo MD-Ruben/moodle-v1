@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { 
@@ -70,77 +70,31 @@ export default function AssignmentsPage() {
   const [submission, setSubmission] = useState<Submission>({ text: '', files: [] })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Mock data - devoirs fictifs
-  const mockAssignments: Assignment[] = [
-    {
-      id: 1,
-      title: 'Rapport d\'analyse : Étude de sol',
-      course: 'Gros Œuvre Fondamental',
-      instructor: 'Marie Dubois',
-      description: 'Analysez les données d\'étude de sol fournies et rédigez un rapport technique de 3-5 pages incluant vos recommandations pour les fondations.',
-      dueDate: '2024-01-28T23:59:00',
-      submittedDate: '2024-01-25T14:30:00',
-      status: 'graded',
-      grade: 16,
-      maxGrade: 20,
-      feedback: 'Excellent travail ! Analyse précise et recommandations pertinentes. Attention aux unités dans les calculs.',
-      attachments: ['etude-sol-donnees.pdf', 'template-rapport.docx'],
-      submissionType: 'both',
-      estimatedTime: 4,
-      difficulty: 'medium'
-    },
-    {
-      id: 2,
-      title: 'Quiz pratique : Sécurité EPI',
-      course: 'Sécurité Chantier',
-      instructor: 'Pierre Martin',
-      description: 'Photographiez 5 situations sur un chantier (réel ou simulé) et identifiez les EPI requis pour chaque situation.',
-      dueDate: '2024-02-02T18:00:00',
-      submittedDate: null,
-      status: 'pending',
-      grade: null,
-      maxGrade: 15,
-      feedback: null,
-      attachments: ['consignes-epi.pdf'],
-      submissionType: 'file',
-      estimatedTime: 2,
-      difficulty: 'easy'
-    },
-    {
-      id: 3,
-      title: 'Projet : Planning de chantier',
-      course: 'Management Projet',
-      instructor: 'Sophie Bernard',
-      description: 'Créez un planning détaillé pour un projet de construction d\'une maison individuelle. Utilisez MS Project ou équivalent.',
-      dueDate: '2024-02-10T23:59:00',
-      submittedDate: null,
-      status: 'pending',
-      grade: null,
-      maxGrade: 25,
-      feedback: null,
-      attachments: ['cahier-charges.pdf', 'plans-architecture.pdf'],
-      submissionType: 'file',
-      estimatedTime: 8,
-      difficulty: 'hard'
-    },
-    {
-      id: 4,
-      title: 'Exercice : Calcul de section de câbles',
-      course: 'Second Œuvre Électricité',
-      instructor: 'Jean Leroy',
-      description: 'Résolvez les 10 exercices de calcul de section de câbles électriques. Montrez vos calculs détaillés.',
-      dueDate: '2024-01-20T23:59:00',
-      submittedDate: null,
-      status: 'overdue',
-      grade: null,
-      maxGrade: 20,
-      feedback: null,
-      attachments: ['exercices-calculs.pdf'],
-      submissionType: 'both',
-      estimatedTime: 3,
-      difficulty: 'medium'
+  // État pour les données réelles
+  const [assignments, setAssignments] = useState<Assignment[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    const loadAssignments = async () => {
+      setIsLoading(true)
+      try {
+        // const response = await fetch('/api/assignments')
+        // const data = await response.json()
+        // setAssignments(data)
+        
+        // Pour l'instant, tableau vide (pas de mock)
+        setAssignments([])
+      } catch (error) {
+        console.error('Erreur lors du chargement des devoirs:', error)
+        setAssignments([])
+      } finally {
+        setIsLoading(false)
+      }
     }
-  ]
+
+    loadAssignments()
+  }, [])
+
 
   const filterOptions = [
     { key: 'all', label: 'Tous les devoirs' },
@@ -150,7 +104,7 @@ export default function AssignmentsPage() {
     { key: 'overdue', label: 'En retard' }
   ]
 
-  const filteredAssignments = mockAssignments.filter(assignment => {
+  const filteredAssignments = assignments.filter(assignment => {
     const matchesSearch = 
       assignment.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -165,24 +119,24 @@ export default function AssignmentsPage() {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'pending':
-        return { color: 'warning', label: 'À faire', icon: Clock }
+        return { color: 'warning' as const, label: 'À faire', icon: Clock }
       case 'submitted':
-        return { color: 'primary', label: 'Soumis', icon: CheckCircle }
+        return { color: 'primary' as const, label: 'Soumis', icon: CheckCircle }
       case 'graded':
-        return { color: 'success', label: 'Noté', icon: Star }
+        return { color: 'success' as const, label: 'Noté', icon: Star }
       case 'overdue':
-        return { color: 'danger', label: 'En retard', icon: AlertTriangle }
+        return { color: 'danger' as const, label: 'En retard', icon: AlertTriangle }
       default:
-        return { color: 'default', label: status, icon: FileText }
+        return { color: 'default' as const, label: status, icon: FileText }
     }
   }
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'easy': return 'success'
-      case 'medium': return 'warning'
-      case 'hard': return 'danger'
-      default: return 'default'
+      case 'easy': return 'success' as const
+      case 'medium': return 'warning' as const
+      case 'hard': return 'danger' as const
+      default: return 'default' as const
     }
   }
 
@@ -314,7 +268,7 @@ export default function AssignmentsPage() {
           <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
             <CardBody className="text-center p-4">
               <Clock className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockAssignments.filter(a => a.status === 'pending').length}</div>
+              <div className="text-2xl font-bold mb-1">{assignments.filter(a => a.status === 'pending').length}</div>
               <div className="text-sm opacity-90">À faire</div>
             </CardBody>
           </Card>
@@ -322,7 +276,7 @@ export default function AssignmentsPage() {
           <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
             <CardBody className="text-center p-4">
               <CheckCircle className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockAssignments.filter(a => a.status === 'submitted').length}</div>
+              <div className="text-2xl font-bold mb-1">{assignments.filter(a => a.status === 'submitted').length}</div>
               <div className="text-sm opacity-90">Soumis</div>
             </CardBody>
           </Card>
@@ -330,7 +284,7 @@ export default function AssignmentsPage() {
           <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
             <CardBody className="text-center p-4">
               <Star className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockAssignments.filter(a => a.status === 'graded').length}</div>
+              <div className="text-2xl font-bold mb-1">{assignments.filter(a => a.status === 'graded').length}</div>
               <div className="text-sm opacity-90">Notés</div>
             </CardBody>
           </Card>
@@ -338,15 +292,16 @@ export default function AssignmentsPage() {
           <Card className="bg-gradient-to-r from-red-500 to-red-600 text-white">
             <CardBody className="text-center p-4">
               <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockAssignments.filter(a => a.status === 'overdue').length}</div>
+              <div className="text-2xl font-bold mb-1">{assignments.filter(a => a.status === 'overdue').length}</div>
               <div className="text-sm opacity-90">En retard</div>
             </CardBody>
           </Card>
         </motion.div>
 
         {/* Assignments List */}
-        <div className="space-y-6">
-          {filteredAssignments.map((assignment, index) => (
+        {!isLoading && filteredAssignments.length > 0 && (
+          <div className="space-y-6">
+            {filteredAssignments.map((assignment, index) => (
             <motion.div
               key={assignment.id}
               initial={{ opacity: 0, y: 20 }}
@@ -516,11 +471,30 @@ export default function AssignmentsPage() {
                 </CardBody>
               </Card>
             </motion.div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center py-12"
+          >
+            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Clock className="w-12 h-12 text-gray-400 animate-spin" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Chargement des devoirs...</h3>
+            <p className="text-gray-600">
+              Veuillez patienter.
+            </p>
+          </motion.div>
+        )}
 
         {/* Empty State */}
-        {filteredAssignments.length === 0 && (
+        {!isLoading && filteredAssignments.length === 0 && assignments.length === 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -530,9 +504,27 @@ export default function AssignmentsPage() {
             <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <FileText className="w-12 h-12 text-gray-400" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun devoir trouvé</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun devoir disponible</h3>
             <p className="text-gray-600">
-              Essayez de modifier vos critères de recherche.
+              Il n'y a actuellement aucun devoir assigné.
+            </p>
+          </motion.div>
+        )}
+
+        {/* No Search Results State */}
+        {!isLoading && filteredAssignments.length === 0 && assignments.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center py-12"
+          >
+            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Search className="w-12 h-12 text-gray-400" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun résultat trouvé</h3>
+            <p className="text-gray-600">
+              Essayez de modifier vos critères de recherche ou de filtre.
             </p>
           </motion.div>
         )}
