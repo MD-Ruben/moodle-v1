@@ -38,7 +38,10 @@ export async function GET() {
     }
 
     return NextResponse.json(
-      { error: 'Erreur de connexion à la base de données', details: error.message },
+      { 
+        error: 'Erreur de connexion à la base de données', 
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     )
   }

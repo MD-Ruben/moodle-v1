@@ -9,7 +9,10 @@ export async function GET() {
     console.error('Erreur lors de la récupération des activités:', error)
     
     return NextResponse.json(
-      { error: 'Erreur de connexion à la base de données', details: error.message },
+      { 
+        error: 'Erreur de connexion à la base de données', 
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     )
   }

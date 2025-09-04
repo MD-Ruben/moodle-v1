@@ -69,21 +69,21 @@ export default function HomePage() {
     {
       icon: Users,
       title: 'Support 24/7',
-      description: 'Assistance technique dédiée et support pédagogique pour accompagner votre succès','
+      description: 'Assistance technique dédiée et support pédagogique pour accompagner votre succès',
       color: 'from-[#06b6d4] to-[#0891b2]',
       delay: 0.2
     },
     {
       icon: Building2,
       title: 'Intégration Facile',
-      description: 'Déploiement rapide et migration sécurisée de vos contenus existants','
+      description: 'Déploiement rapide et migration sécurisée de vos contenus existants',
       color: 'from-[#10b981] to-[#059669]',
       delay: 0.3
     },
     {
       icon: Award,
       title: 'Analytics Avancés',
-      description: 'Tableaux de bord détaillés pour suivre les performances et l\'engagement','
+      description: 'Tableaux de bord détaillés pour suivre les performances et l\'engagement',
       color: 'from-[#8b5cf6] to-[#7c3aed]',
       delay: 0.4
     }

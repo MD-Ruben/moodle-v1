@@ -6,7 +6,11 @@
     "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "type-check": "node_modules/typescript/bin/tsc --noEmit --pretty",
+    "clean": "rm -rf .next && npm run build",
+    "clean-cache": "rm -rf .next && npm cache clean --force",
+    "fresh-build": "rm -rf .next && npm cache clean --force && npm run build"
   },
   "dependencies": {
     "next": "14.2.5",

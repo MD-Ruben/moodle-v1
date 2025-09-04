@@ -61,7 +61,10 @@ export async function GET() {
     }
 
     return NextResponse.json(
-      { error: 'Erreur de connexion à la base de données', details: error.message },
+      { 
+        error: 'Erreur de connexion à la base de données', 
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     )
   }
@@ -134,7 +137,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { error: 'Erreur lors de la création de l utilisateur', details: error.message },
+      { 
+        error: 'Erreur lors de la création de l utilisateur', 
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     )
   }
