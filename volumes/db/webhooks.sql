@@ -1,0 +1,2 @@
+-- Webhooks configuration (placeholder for now)
+-- This will be populated by Supabase services

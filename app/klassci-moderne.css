@@ -1,0 +1,430 @@
+/* ========================================
+   KLASSCI MOODLE - Dashboard Moderne CSS
+   Inspiré du Design System ACASI 2025
+   ======================================== */
+
+:root {
+    /* === PALETTE COULEURS KLASSCI === */
+    --primary: #0453cb;
+    --secondary: #1b64d4;
+    --accent-blue: #06b6d4;
+    --accent-orange: #f97316;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --neutral: #6b7280;
+    --background: #f1f5f9;
+    --surface: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+
+    /* === TYPOGRAPHIE === */
+    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --title-main: 24px;
+    --title-section: 14px;
+    --amount-large: 28px;
+    --amount-medium: 20px;
+    --text-normal: 14px;
+    --text-small: 12px;
+
+    /* === ESPACEMENTS === */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* === BORDER RADIUS === */
+    --radius-small: 6px;
+    --radius-medium: 12px;
+    --radius-large: 20px;
+    --radius-circle: 50%;
+
+    /* === SHADOWS === */
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --shadow-elevated: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* === LAYOUT PRINCIPAL === */
+.klassci-dashboard {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+/* === HEADER DASHBOARD === */
+.klassci-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(4, 83, 203, 0.1);
+    border-radius: var(--radius-medium);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    box-shadow: 0 8px 32px rgba(4, 83, 203, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.klassci-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 var(--space-sm) 0;
+}
+
+.klassci-header .header-subtitle {
+    color: var(--text-secondary);
+    font-size: var(--text-normal);
+    margin: 0;
+}
+
+/* === CARDS MODERNES === */
+.klassci-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.95));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(4, 83, 203, 0.08);
+    border-radius: var(--radius-medium);
+    box-shadow: 0 8px 32px rgba(4, 83, 203, 0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.klassci-card:hover {
+    box-shadow: 0 12px 48px rgba(4, 83, 203, 0.15);
+    transform: translateY(-4px);
+    border-color: rgba(4, 83, 203, 0.2);
+}
+
+.klassci-card-header {
+    background: linear-gradient(135deg, rgba(4, 83, 203, 0.08), rgba(27, 100, 212, 0.05));
+    padding: var(--space-lg);
+    border-bottom: 1px solid rgba(4, 83, 203, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.klassci-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.klassci-card-body {
+    padding: var(--space-lg);
+}
+
+/* === STATS GRID === */
+.klassci-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.klassci-stat-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(4, 83, 203, 0.15);
+    border-radius: var(--radius-medium);
+    box-shadow: 0 8px 32px rgba(4, 83, 203, 0.12);
+    padding: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.klassci-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent-blue));
+    border-radius: var(--radius-medium) var(--radius-medium) 0 0;
+}
+
+.klassci-stat-card:hover {
+    box-shadow: 0 16px 64px rgba(4, 83, 203, 0.2);
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(4, 83, 203, 0.3);
+}
+
+.klassci-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-md);
+}
+
+.klassci-stat-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: var(--radius-medium);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.klassci-stat-title {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.klassci-stat-value {
+    font-size: 2.75rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: var(--space-sm);
+    line-height: 1;
+}
+
+.klassci-stat-trend {
+    font-size: var(--text-small);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-small);
+    width: fit-content;
+}
+
+.klassci-stat-trend.positive {
+    color: var(--success);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.klassci-stat-trend.negative {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* === BOUTONS KLASSCI === */
+.btn-klassci {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    border-radius: var(--radius-small);
+    font-size: var(--text-normal);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    gap: var(--space-xs);
+}
+
+.btn-klassci.primary {
+    background-color: var(--primary);
+    color: white;
+}
+
+.btn-klassci.primary:hover {
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 32px rgba(4, 83, 203, 0.3);
+}
+
+.btn-klassci.success {
+    background-color: var(--success);
+    color: white;
+}
+
+.btn-klassci.success:hover {
+    background-color: #059669;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-elevated);
+}
+
+.btn-klassci.secondary {
+    background-color: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+.btn-klassci.secondary:hover {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 4px 16px rgba(4, 83, 203, 0.2);
+}
+
+/* === MODAL KLASSCI === */
+.klassci-modal {
+    border: none;
+    border-radius: var(--radius-large);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+}
+
+.klassci-modal .modal-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: var(--space-lg) var(--space-xl);
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.klassci-modal .modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.klassci-modal .modal-title {
+    font-weight: 600;
+    margin: 0;
+    color: white;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.klassci-modal .modal-body {
+    padding: var(--space-xl);
+    background-color: white;
+    color: var(--text-primary);
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.klassci-modal .modal-footer {
+    padding: var(--space-lg) var(--space-xl);
+    background: linear-gradient(180deg, white, var(--background));
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-md);
+    border: none;
+}
+
+/* === FORMULAIRES KLASSCI === */
+.klassci-form-group {
+    margin-bottom: var(--space-lg);
+}
+
+.klassci-form-label {
+    display: block;
+    margin-bottom: var(--space-sm);
+    font-weight: 600;
+    font-size: var(--text-small);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+}
+
+.klassci-form-input, .klassci-form-select {
+    width: 100%;
+    padding: var(--space-md);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-small);
+    font-size: var(--text-normal);
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background-color: white;
+    color: var(--text-primary);
+}
+
+.klassci-form-input:focus, .klassci-form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(4, 83, 203, 0.1);
+}
+
+.klassci-form-input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* === GRILLES === */
+.klassci-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+}
+
+.klassci-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-lg);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .klassci-grid-2, .klassci-grid-3 {
+        grid-template-columns: 1fr;
+    }
+    
+    .klassci-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .klassci-header {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+    }
+}
+
+/* === COULEURS THÉMATIQUES === */
+.color-primary { color: var(--primary) !important; }
+.color-secondary { color: var(--secondary) !important; }
+.color-success { color: var(--success) !important; }
+.color-danger { color: var(--danger) !important; }
+.color-warning { color: var(--warning) !important; }
+.color-accent { color: var(--accent-blue) !important; }
+.color-neutral { color: var(--neutral) !important; }
+
+.bg-primary { background-color: var(--primary) !important; }
+.bg-secondary { background-color: var(--secondary) !important; }
+.bg-success { background-color: var(--success) !important; }
+.bg-danger { background-color: var(--danger) !important; }
+.bg-warning { background-color: var(--warning) !important; }
+
+/* === ANIMATIONS === */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.6s ease-out;
+}

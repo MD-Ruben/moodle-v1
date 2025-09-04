@@ -53,8 +53,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        primary: ["Inter", "system-ui", "sans-serif"],
-        secondary: ["Poppins", "sans-serif"],
+        'sans': ['var(--font-poppins)', 'Poppins', 'system-ui', 'sans-serif'],
+        primary: ['var(--font-poppins)', 'Poppins', 'system-ui', 'sans-serif'],
+        secondary: ['var(--font-poppins)', 'Poppins', 'sans-serif'],
         mono: ["JetBrains Mono", "monospace"],
       },
       fontSize: {

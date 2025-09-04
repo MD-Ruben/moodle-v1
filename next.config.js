@@ -1,13 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    appDir: true,
-  },
+  transpilePackages: ['@nextui-org/react', '@nextui-org/theme', '@nextui-org/system'],
   images: {
-    domains: ["localhost"],
-  },
-  compiler: {
-    removeConsole: process.env.NODE_ENV === "production",
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'ui-avatars.com',
+        port: '',
+        pathname: '/api/**',
+      },
+    ],
   },
 };
 

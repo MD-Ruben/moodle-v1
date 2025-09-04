@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { 
   Users, 
@@ -35,635 +35,537 @@ import {
   Globe,
   Wifi,
   Server,
-  HardDrive
+  HardDrive,
+  Monitor,
+  Cpu,
+  MemoryStick,
+  Mail
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  Input,
-  Select,
-  SelectItem,
-  Card,
-  CardBody,
-  CardHeader,
-  Chip,
-  Avatar,
-  Progress,
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-  Badge,
-  Divider,
-  Table,
-  TableHeader,
-  TableColumn,
-  TableBody,
-  TableRow,
-  TableCell
-} from '@nextui-org/react'
+  LiquidGlassBackground,
+  LiquidGlassCard,
+  LiquidGlassButton,
+  LiquidGlassInput,
+  FloatingOrbe,
+  LiquidGlassStatCard,
+  LiquidGlassStatsGrid
+} from '@/components/ui'
 
 export default function AdminDashboard() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this-week')
   const [showUserModal, setShowUserModal] = useState(false)
+  const [showCourseModal, setShowCourseModal] = useState(false)
+  
+  const [quickStats, setQuickStats] = useState({
+    active_users: 0,
+    completed_courses: 0,
+    monthly_revenue: 0,
+    satisfaction_rate: 0
+  })
 
-  // Mock data pour l'administrateur
+  const [systemMetrics, setSystemMetrics] = useState({
+    cpu_usage: 0,
+    ram_usage: 0,
+    storage_usage: 0,
+    network_usage: 0
+  })
+
+  const [recentActivities, setRecentActivities] = useState([])
+  const [recentUsers, setRecentUsers] = useState([])
+
+  // Récupération des données
+  useEffect(() => {
+    // Stats principales
+    fetch('/api/admin/stats')
+      .then(res => res.json())
+      .then(data => {
+        if (data.quick_stats) {
+          setQuickStats(data.quick_stats)
+        }
+        if (data.system_metrics) {
+          setSystemMetrics(data.system_metrics)
+        }
+      })
+      .catch(error => console.error('Erreur stats:', error))
+
+    // Activités récentes
+    fetch('/api/admin/recent-activities')
+      .then(res => res.json())
+      .then(data => setRecentActivities(data || []))
+      .catch(error => console.error('Erreur activités:', error))
+
+    // Utilisateurs récents
+    fetch('/api/admin/recent-users')
+      .then(res => res.json())
+      .then(data => setRecentUsers(data || []))
+      .catch(error => console.error('Erreur utilisateurs:', error))
+  }, [])
+
   const adminData = {
-    name: "Sophie Bernard",
-    title: "Administrateur Système",
-    avatar: "/logo.png",
-    stats: {
-      totalUsers: 684,
-      activeCourses: 156,
-      systemUptime: 99.8,
-      monthlyGrowth: 24
-    }
+    name: "Administrateur KLASSCI",
+    role: "Super Admin",
+    avatar: null,
+    lastLogin: "Aujourd'hui à 09:30"
   }
 
-  const quickStats = [
+  const statsData = [
     {
       title: "Utilisateurs Actifs",
-      value: "342",
-      change: "+12%",
-      trend: "up",
+      value: quickStats.active_users,
+      trend: 'up',
+      change: '+12%',
+      color: 'blue',
       icon: Users,
-      color: "emerald",
-      bgGradient: "from-emerald-500/10 to-teal-500/10"
+      bgGradient: "from-blue-50 to-blue-100"
     },
     {
-      title: "Cours Complétés",
-      value: "89",
-      change: "+8%",
-      trend: "up",
+      title: "Cours Complétés",  
+      value: quickStats.completed_courses,
+      trend: 'up',
+      change: '+8%',
+      color: 'green',
       icon: BookOpen,
-      color: "blue",
-      bgGradient: "from-blue-500/10 to-indigo-500/10"
+      bgGradient: "from-green-50 to-green-100"
     },
     {
       title: "Revenus Mensuels",
-      value: "€12,450",
-      change: "+15%",
-      trend: "up",
+      value: `${quickStats.monthly_revenue}€`,
+      trend: 'up', 
+      change: '+15%',
+      color: 'purple',
       icon: TrendingUp,
-      color: "amber",
-      bgGradient: "from-amber-500/10 to-orange-500/10"
+      bgGradient: "from-purple-50 to-purple-100"
     },
     {
-      title: "Taux de Satisfaction",
-      value: "94%",
-      change: "+3%",
-      trend: "up",
+      title: "Taux Satisfaction",
+      value: `${quickStats.satisfaction_rate}%`,
+      trend: 'up',
+      change: '+3%',
+      color: 'orange',
       icon: Star,
-      color: "rose",
-      bgGradient: "from-rose-500/10 to-pink-500/10"
-    }
-  ]
-
-  const systemMetrics = [
-    { label: "CPU", value: 45, color: "success", icon: Zap },
-    { label: "RAM", value: 67, color: "warning", icon: HardDrive },
-    { label: "Stockage", value: 23, color: "success", icon: Server },
-    { label: "Réseau", value: 89, color: "primary", icon: Wifi }
-  ]
-
-  const recentUsers = [
-    {
-      id: 1,
-      name: "Pierre Martin",
-      email: "pierre@exemple.com",
-      role: "Étudiant",
-      status: "active",
-      avatar: "PM",
-      joinDate: "2024-01-15",
-      lastActive: "Il y a 2h"
-    },
-    {
-      id: 2,
-      name: "Marie Dubois",
-      email: "marie@exemple.com",
-      role: "Enseignant",
-      status: "active",
-      avatar: "MD",
-      joinDate: "2024-01-14",
-      lastActive: "Il y a 1h"
-    },
-    {
-      id: 3,
-      name: "Jean Leroy",
-      email: "jean@exemple.com",
-      role: "Étudiant",
-      status: "pending",
-      avatar: "JL",
-      joinDate: "2024-01-13",
-      lastActive: "Il y a 5h"
-    }
-  ]
-
-  const recentActivities = [
-    { 
-      type: "user", 
-      title: "Nouvel utilisateur inscrit", 
-      user: "Pierre Martin",
-      time: "Il y a 5min",
-      icon: UserPlus,
-      color: "success"
-    },
-    { 
-      type: "course", 
-      title: "Cours publié", 
-      user: "Marie Dubois",
-      time: "Il y a 15min",
-      icon: BookOpen,
-      color: "primary"
-    },
-    { 
-      type: "system", 
-      title: "Sauvegarde complétée", 
-      user: "Système",
-      time: "Il y a 1h",
-      icon: Shield,
-      color: "secondary"
-    },
-    { 
-      type: "achievement", 
-      title: "Certification obtenue", 
-      user: "Sophie Laurent",
-      time: "Il y a 2h",
-      icon: Award,
-      color: "warning"
+      bgGradient: "from-orange-50 to-orange-100"
     }
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-slate-50 to-gray-100">
-      {/* Header moderne */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/50 sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-4">
+    <LiquidGlassBackground variant="dark" className="klassci-dashboard">
+      {/* Floating Orbes for ambient effect */}
+      <FloatingOrbe size="lg" position="top-right" color="blue" delay={0} />
+      <FloatingOrbe size="md" position="bottom-left" color="indigo" delay={1} />
+      <FloatingOrbe size="sm" position="center" color="purple" delay={2} />
+      
+      {/* Liquid Glass Navbar */}
+      <div className="relative z-20">
+        <LiquidGlassCard variant="compact" opacity={5} blur="xl" className="m-6 mb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
-                <Image
-                  src="/logo.png"
-                  alt="ES BTP Logo"
-                  width={48}
-                  height={48}
-                  className="relative rounded-xl"
-                />
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <Shield className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                  ES BTP Admin
+                <h1 className="text-xl font-black text-white">
+                  KLASSCI Admin
                 </h1>
-                <p className="text-sm text-gray-600">Tableau de bord administrateur</p>
+                <p className="text-blue-200 text-sm">Dashboard Administrateur</p>
               </div>
             </div>
-            
             <div className="flex items-center space-x-4">
-              {/* Recherche rapide */}
-              <div className="hidden md:block">
-                <Input
-                  placeholder="Recherche rapide..."
-                  startContent={<Search className="w-4 h-4 text-gray-400" />}
-                  className="w-64"
-                  variant="bordered"
-                  radius="lg"
-                />
+              <div className="relative">
+                <Search className="w-5 h-5 text-blue-300" />
               </div>
-
-              {/* Notifications */}
-              <Badge content="3" color="danger" size="sm">
-                <Button isIconOnly variant="light" className="text-gray-600">
-                  <Bell className="w-5 h-5" />
-                </Button>
-              </Badge>
-
-              {/* Profile utilisateur */}
-              <Dropdown>
-                <DropdownTrigger>
-                  <div className="flex items-center space-x-3 cursor-pointer">
-                    <Avatar 
-                      name={adminData.name.split(' ').map(n => n[0]).join('')}
-                      className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white"
-                      size="sm"
-                    />
-                    <div className="hidden md:block text-left">
-                      <p className="text-sm font-semibold">{adminData.name}</p>
-                      <p className="text-xs text-gray-500">{adminData.title}</p>
-                    </div>
-                  </div>
-                </DropdownTrigger>
-                <DropdownMenu>
-                  <DropdownItem key="profile" startContent={<User className="w-4 h-4" />}>
-                    Mon profil
-                  </DropdownItem>
-                  <DropdownItem key="settings" startContent={<Settings className="w-4 h-4" />}>
-                    Paramètres
-                  </DropdownItem>
-                  <DropdownItem key="logout" startContent={<LogOut className="w-4 h-4" />} color="danger">
-                    Déconnexion
-                  </DropdownItem>
-                </DropdownMenu>
-              </Dropdown>
+              <div className="relative">
+                <Bell className="w-5 h-5 text-blue-300" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+              </div>
+              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm font-bold">AK</span>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </LiquidGlassCard>
+      </div>
 
-      <div className="container mx-auto px-6 py-8">
-        {/* Section d'accueil */}
+      <div className="container mx-auto px-6 py-4">
+        {/* Header Liquid Glass */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.8 }}
           className="mb-8"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                Bonjour {adminData.name.split(' ')[0]} ! 👋
-              </h2>
-              <p className="text-gray-600">
-                Voici un aperçu de votre plateforme aujourd'hui
-              </p>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => setShowUserModal(true)}
-                color="success"
-                startContent={<UserPlus className="w-4 h-4" />}
-                className="bg-gradient-to-r from-emerald-500 to-teal-500"
-              >
-                Nouvel utilisateur
-              </Button>
-              <Button
-                variant="bordered"
-                startContent={<Database className="w-4 h-4" />}
-              >
-                Sauvegarde
-              </Button>
-              <Link href="/system/manage">
-                <Button
-                  variant="bordered"
-                  startContent={<Settings className="w-4 h-4" />}
+          <LiquidGlassCard variant="large" opacity={8} className="text-center">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex-1 text-left">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="flex items-center gap-4 mb-4"
                 >
-                  Système
-                </Button>
-              </Link>
+                  <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-4xl font-black text-white mb-2">
+                      Dashboard Admin KLASSCI
+                    </h1>
+                    <p className="text-blue-200 text-lg">
+                      Bienvenue Administrateur, gérez votre plateforme d'apprentissage
+                    </p>
+                  </div>
+                </motion.div>
+              </div>
+              
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="flex flex-wrap gap-3 lg:flex-shrink-0"
+              >
+                <LiquidGlassButton
+                  variant="primary"
+                  size="lg"
+                  onClick={() => setShowUserModal(true)}
+                >
+                  <UserPlus className="w-5 h-5 mr-2" />
+                  Nouvel utilisateur
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  variant="secondary"
+                  onClick={() => setShowCourseModal(true)}
+                >
+                  <BookOpen className="w-5 h-5 mr-2" />
+                  Nouveau cours
+                </LiquidGlassButton>
+                <LiquidGlassButton variant="secondary">
+                  <Database className="w-5 h-5 mr-2" />
+                  Sauvegarde
+                </LiquidGlassButton>
+              </motion.div>
             </div>
-          </div>
+          </LiquidGlassCard>
         </motion.div>
 
-        {/* Statistiques rapides */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {quickStats.map((stat, index) => (
-            <motion.div
+        {/* Statistiques Liquid Glass */}
+        <LiquidGlassStatsGrid columns={4}>
+          {statsData.map((stat, index) => (
+            <LiquidGlassStatCard
               key={stat.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-            >
-              <Card className="relative overflow-hidden border-0 shadow-sm hover:shadow-lg transition-all duration-300">
-                <div className={`absolute inset-0 bg-gradient-to-br ${stat.bgGradient}`}></div>
-                <CardBody className="relative p-6">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">{stat.title}</p>
-                      <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                      <div className="flex items-center mt-2">
-                        {stat.trend === 'up' ? (
-                          <ArrowUp className="w-4 h-4 text-emerald-500 mr-1" />
-                        ) : (
-                          <ArrowDown className="w-4 h-4 text-red-500 mr-1" />
-                        )}
-                        <span className={`text-sm font-medium ${
-                          stat.trend === 'up' ? 'text-emerald-600' : 'text-red-600'
-                        }`}>
-                          {stat.change}
-                        </span>
-                        <span className="text-sm text-gray-500 ml-1">vs mois dernier</span>
-                      </div>
-                    </div>
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-r from-${stat.color}-500 to-${stat.color}-600 flex items-center justify-center`}>
-                      <stat.icon className="w-6 h-6 text-white" />
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
-            </motion.div>
+              title={stat.title}
+              value={stat.value}
+              trend={stat.trend as 'up' | 'down' | 'neutral'}
+              change={`${stat.change} vs mois dernier`}
+              icon={<stat.icon className="w-6 h-6" />}
+              color={stat.color as 'blue' | 'green' | 'purple' | 'orange'}
+              delay={index * 0.1}
+            />
           ))}
-        </div>
+        </LiquidGlassStatsGrid>
 
-        {/* Grille principale */}
+        {/* Grille principale Liquid Glass */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Colonne principale */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Métriques système */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <Card className="border-0 shadow-sm">
-                <CardHeader className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
-                      <Activity className="w-5 h-5 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold">Performances système</h3>
+          {/* Activités récentes - Large */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="lg:col-span-2"
+          >
+            <LiquidGlassCard variant="default" className="h-full">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-green-400/20 to-emerald-400/20 rounded-2xl flex items-center justify-center">
+                    <Activity className="w-5 h-5 text-green-300" />
                   </div>
-                  <Chip variant="flat" color="success" size="sm">En ligne</Chip>
-                </CardHeader>
-                <CardBody>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                    {systemMetrics.map((metric, index) => (
-                      <div key={metric.label} className="text-center">
-                        <div className="flex items-center justify-center mb-3">
-                          <metric.icon className="w-5 h-5 text-gray-600 mr-2" />
-                          <span className="text-sm font-medium text-gray-600">{metric.label}</span>
+                  <h2 className="text-xl font-black text-white">Activités Récentes</h2>
+                </div>
+              </div>
+              <div className="space-y-4">
+                {recentActivities.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Activity className="w-16 h-16 text-blue-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-white mb-2">Aucune activité récente</h3>
+                    <p className="text-blue-200">Les activités de la plateforme apparaîtront ici</p>
+                  </div>
+                ) : (
+                  recentActivities.slice(0, 6).map((activity, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: index * 0.1 }}
+                      className="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-lg flex items-center justify-center">
+                          <Zap className="w-4 h-4 text-blue-300" />
                         </div>
-                        <Progress 
-                          value={metric.value} 
-                          color={metric.color}
-                          className="mb-2"
-                          size="md"
-                        />
-                        <p className="text-sm font-semibold">{metric.value}%</p>
+                        <div className="flex-1">
+                          <p className="text-white font-medium">{activity.description}</p>
+                          <p className="text-blue-200 text-sm">{activity.created_at}</p>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </CardBody>
-              </Card>
-            </motion.div>
+                    </motion.div>
+                  ))
+                )}
+              </div>
+            </LiquidGlassCard>
+          </motion.div>
 
-            {/* Utilisateurs récents */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <Card className="border-0 shadow-sm">
-                <CardHeader className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
-                      <Users className="w-5 h-5 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold">Utilisateurs récents</h3>
-                  </div>
-                  <Button variant="light" size="sm" endContent={<ChevronRight className="w-4 h-4" />}>
-                    Voir tous
-                  </Button>
-                </CardHeader>
-                <CardBody className="p-0">
-                  <Table removeWrapper aria-label="Utilisateurs récents">
-                    <TableHeader>
-                      <TableColumn>Utilisateur</TableColumn>
-                      <TableColumn>Rôle</TableColumn>
-                      <TableColumn>Statut</TableColumn>
-                      <TableColumn>Dernière activité</TableColumn>
-                      <TableColumn>Actions</TableColumn>
-                    </TableHeader>
-                    <TableBody>
-                      {recentUsers.map((user) => (
-                        <TableRow key={user.id}>
-                          <TableCell>
-                            <div className="flex items-center space-x-3">
-                              <Avatar 
-                                name={user.avatar}
-                                className="bg-gradient-to-r from-gray-600 to-gray-700 text-white"
-                                size="sm"
-                              />
-                              <div>
-                                <p className="font-semibold">{user.name}</p>
-                                <p className="text-sm text-gray-500">{user.email}</p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Chip 
-                              size="sm" 
-                              variant="flat"
-                              color={user.role === 'Enseignant' ? 'primary' : 'default'}
-                            >
-                              {user.role}
-                            </Chip>
-                          </TableCell>
-                          <TableCell>
-                            <Chip 
-                              size="sm" 
-                              color={user.status === 'active' ? 'success' : 'warning'}
-                              variant="flat"
-                            >
-                              {user.status === 'active' ? 'Actif' : 'En attente'}
-                            </Chip>
-                          </TableCell>
-                          <TableCell className="text-sm text-gray-600">
-                            {user.lastActive}
-                          </TableCell>
-                          <TableCell>
-                            <Dropdown>
-                              <DropdownTrigger>
-                                <Button isIconOnly variant="light" size="sm">
-                                  <MoreVertical className="w-4 h-4" />
-                                </Button>
-                              </DropdownTrigger>
-                              <DropdownMenu>
-                                <DropdownItem startContent={<Eye className="w-4 h-4" />}>
-                                  Voir détails
-                                </DropdownItem>
-                                <DropdownItem startContent={<Edit className="w-4 h-4" />}>
-                                  Modifier
-                                </DropdownItem>
-                                <DropdownItem startContent={<MessageSquare className="w-4 h-4" />}>
-                                  Envoyer message
-                                </DropdownItem>
-                              </DropdownMenu>
-                            </Dropdown>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </CardBody>
-              </Card>
-            </motion.div>
-          </div>
-
-          {/* Sidebar */}
+          {/* Colonne latérale */}
           <div className="space-y-8">
-            {/* Activités récentes */}
+            {/* Utilisateurs récents */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
             >
-              <Card className="border-0 shadow-sm">
-                <CardHeader>
+              <LiquidGlassCard variant="default">
+                <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl flex items-center justify-center">
-                      <Sparkles className="w-5 h-5 text-white" />
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-400/20 to-violet-400/20 rounded-2xl flex items-center justify-center">
+                      <Users className="w-5 h-5 text-purple-300" />
                     </div>
-                    <h3 className="text-xl font-bold">Activités récentes</h3>
+                    <h2 className="text-lg font-black text-white">Nouveaux Utilisateurs</h2>
                   </div>
-                </CardHeader>
-                <CardBody className="space-y-4">
-                  {recentActivities.map((activity, index) => (
-                    <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-gray-50/50 hover:bg-gray-100/50 transition-colors">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center bg-${activity.color}-100`}>
-                        <activity.icon className={`w-4 h-4 text-${activity.color}-600`} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{activity.title}</p>
-                        <p className="text-sm text-gray-600">{activity.user}</p>
-                        <p className="text-xs text-gray-500">{activity.time}</p>
-                      </div>
+                  <Link href="/users/manage">
+                    <LiquidGlassButton variant="ghost" size="sm">
+                      <Eye className="w-4 h-4 mr-2" />
+                      Voir tout
+                    </LiquidGlassButton>
+                  </Link>
+                </div>
+                <div className="space-y-3">
+                  {recentUsers.length === 0 ? (
+                    <div className="text-center py-6">
+                      <Users className="w-12 h-12 text-blue-300 mx-auto mb-3" />
+                      <p className="text-white font-medium">Aucun nouvel utilisateur</p>
+                      <p className="text-sm text-blue-200">Les inscriptions récentes apparaîtront ici</p>
                     </div>
-                  ))}
-                </CardBody>
-              </Card>
+                  ) : (
+                    recentUsers.slice(0, 4).map((user, index) => (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: index * 0.1 }}
+                        className="flex items-center space-x-3 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
+                          <span className="text-white text-sm font-bold">
+                            {user.name?.split(' ').map(n => n[0]).join('').substring(0, 2) || '??'}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-white font-medium">{user.name}</p>
+                          <p className="text-blue-200 text-sm">{user.email}</p>
+                        </div>
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          user.role === 'admin' ? 'bg-red-400/20 text-red-300' :
+                          user.role === 'teacher' ? 'bg-green-400/20 text-green-300' :
+                          'bg-blue-400/20 text-blue-300'
+                        }`}>
+                          {user.role === 'admin' ? 'Admin' : user.role === 'teacher' ? 'Enseignant' : 'Étudiant'}
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </LiquidGlassCard>
             </motion.div>
 
             {/* Actions rapides */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
             >
-              <Card className="border-0 shadow-sm">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-                      <Zap className="w-5 h-5 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold">Actions rapides</h3>
+              <LiquidGlassCard variant="default">
+                <div className="flex items-center space-x-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-400/20 to-amber-400/20 rounded-2xl flex items-center justify-center">
+                    <Zap className="w-5 h-5 text-orange-300" />
                   </div>
-                </CardHeader>
-                <CardBody className="space-y-3">
-                  {[
-                    { icon: Users, label: "Gestion utilisateurs", href: "/users/manage", color: "emerald" },
-                    { icon: BarChart3, label: "Rapports d'activité", href: "/reports", color: "blue" },
-                    { icon: Shield, label: "Sécurité", href: "/security", color: "amber" },
-                    { icon: Database, label: "Base de données", href: "/database", color: "purple" }
-                  ].map((action, index) => (
-                    <Link key={index} href={action.href}>
-                      <Card isPressable className="border-0 bg-gray-50/50 hover:bg-gray-100/50">
-                        <CardBody className="flex-row items-center space-x-3 p-4">
-                          <div className={`w-8 h-8 bg-gradient-to-r from-${action.color}-500 to-${action.color}-600 rounded-lg flex items-center justify-center`}>
-                            <action.icon className="w-4 h-4 text-white" />
-                          </div>
-                          <span className="font-medium flex-1">{action.label}</span>
-                          <ChevronRight className="w-4 h-4 text-gray-400" />
-                        </CardBody>
-                      </Card>
-                    </Link>
-                  ))}
-                </CardBody>
-              </Card>
+                  <h2 className="text-lg font-black text-white">Actions Rapides</h2>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <Link href="/courses">
+                    <div className="p-4 bg-gradient-to-r from-blue-400/10 to-blue-600/10 rounded-2xl hover:from-blue-400/20 hover:to-blue-600/20 transition-all cursor-pointer group">
+                      <BookOpen className="w-8 h-8 text-blue-300 mb-2 group-hover:scale-110 transition-transform" />
+                      <p className="text-white font-semibold">Cours</p>
+                    </div>
+                  </Link>
+                  <Link href="/users/manage">
+                    <div className="p-4 bg-gradient-to-r from-green-400/10 to-green-600/10 rounded-2xl hover:from-green-400/20 hover:to-green-600/20 transition-all cursor-pointer group">
+                      <Users className="w-8 h-8 text-green-300 mb-2 group-hover:scale-110 transition-transform" />
+                      <p className="text-white font-semibold">Utilisateurs</p>
+                    </div>
+                  </Link>
+                  <Link href="/statistics/admin">
+                    <div className="p-4 bg-gradient-to-r from-purple-400/10 to-purple-600/10 rounded-2xl hover:from-purple-400/20 hover:to-purple-600/20 transition-all cursor-pointer group">
+                      <BarChart3 className="w-8 h-8 text-purple-300 mb-2 group-hover:scale-110 transition-transform" />
+                      <p className="text-white font-semibold">Stats</p>
+                    </div>
+                  </Link>
+                  <Link href="/settings">
+                    <div className="p-4 bg-gradient-to-r from-orange-400/10 to-orange-600/10 rounded-2xl hover:from-orange-400/20 hover:to-orange-600/20 transition-all cursor-pointer group">
+                      <Settings className="w-8 h-8 text-orange-300 mb-2 group-hover:scale-110 transition-transform" />
+                      <p className="text-white font-semibold">Paramètres</p>
+                    </div>
+                  </Link>
+                </div>
+              </LiquidGlassCard>
             </motion.div>
           </div>
         </div>
       </div>
 
-      {/* Modal Nouvel Utilisateur avec NextUI */}
-      <Modal 
-        isOpen={showUserModal} 
-        onOpenChange={setShowUserModal}
-        placement="center"
-        backdrop="opaque"
-        size="lg"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
-                    <UserPlus className="w-5 h-5 text-white" />
-                  </div>
-                  <span className="text-xl font-bold">Créer un nouvel utilisateur</span>
+      {/* Modal Liquid Glass - Nouvel Utilisateur */}
+      {showUserModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowUserModal(false)}></div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="relative z-10 w-full max-w-md"
+          >
+            <LiquidGlassCard variant="default">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <UserPlus className="w-8 h-8 text-white" />
                 </div>
-              </ModalHeader>
-              <ModalBody>
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                      label="Nom complet"
-                      placeholder="Entrez le nom complet"
-                      variant="bordered"
-                      color="success"
-                      startContent={<User className="w-4 h-4 text-gray-400" />}
-                    />
-                    
-                    <Input
-                      label="Email"
-                      placeholder="email@exemple.com"
-                      type="email"
-                      variant="bordered"
-                      color="success"
-                      startContent={<MessageSquare className="w-4 h-4 text-gray-400" />}
-                    />
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Select
-                      label="Rôle"
-                      placeholder="Sélectionnez un rôle"
-                      variant="bordered"
-                      color="success"
-                      startContent={<Shield className="w-4 h-4 text-gray-400" />}
-                    >
-                      <SelectItem key="student" value="student">
-                        Étudiant
-                      </SelectItem>
-                      <SelectItem key="teacher" value="teacher">
-                        Enseignant
-                      </SelectItem>
-                      <SelectItem key="admin" value="admin">
-                        Administrateur
-                      </SelectItem>
-                    </Select>
-                    
-                    <Input
-                      label="Mot de passe temporaire"
-                      placeholder="Entrez un mot de passe"
-                      type="password"
-                      variant="bordered"
-                      color="success"
-                      startContent={<Settings className="w-4 h-4 text-gray-400" />}
-                    />
-                  </div>
+                <h2 className="text-2xl font-black text-white mb-2">Nouvel Utilisateur</h2>
+                <p className="text-blue-200">Créer un nouveau compte KLASSCI</p>
+              </div>
+              
+              <div className="space-y-4">
+                <LiquidGlassInput
+                  label="Nom complet"
+                  placeholder="Entrez le nom complet"
+                  icon={<User className="w-5 h-5" />}
+                />
+                <LiquidGlassInput
+                  label="Email"
+                  type="email"
+                  placeholder="email@klassci.com"
+                  icon={<Mail className="w-5 h-5" />}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <LiquidGlassInput
+                    label="Rôle"
+                    placeholder="Étudiant"
+                    icon={<Users className="w-5 h-5" />}
+                  />
+                  <LiquidGlassInput
+                    label="Mot de passe"
+                    type="password"
+                    placeholder="••••••••"
+                    icon={<Shield className="w-5 h-5" />}
+                  />
                 </div>
-              </ModalBody>
-              <ModalFooter>
-                <Button 
-                  color="danger" 
-                  variant="light" 
-                  onPress={onClose}
+              </div>
+              
+              <div className="flex space-x-4 mt-8">
+                <LiquidGlassButton
+                  variant="secondary"
+                  className="flex-1"
+                  onClick={() => setShowUserModal(false)}
                 >
                   Annuler
-                </Button>
-                <Button 
-                  className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white"
-                  onPress={() => {
-                    console.log('Création utilisateur')
-                    onClose()
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  variant="primary"
+                  className="flex-1"
+                  onClick={() => {
+                    console.log('Création utilisateur KLASSCI')
+                    setShowUserModal(false)
                   }}
-                  startContent={<UserPlus className="w-4 h-4" />}
                 >
-                  Créer l'utilisateur
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-    </div>
+                  Créer
+                </LiquidGlassButton>
+              </div>
+            </LiquidGlassCard>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Modal Liquid Glass - Nouveau Cours */}
+      {showCourseModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowCourseModal(false)}></div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="relative z-10 w-full max-w-2xl"
+          >
+            <LiquidGlassCard variant="default">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <BookOpen className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-black text-white mb-2">Nouveau Cours</h2>
+                <p className="text-blue-200">Créer un nouveau cours de formation</p>
+              </div>
+              
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <LiquidGlassInput
+                    label="Titre du cours"
+                    placeholder="Ex: Introduction au BTP"
+                    icon={<BookOpen className="w-5 h-5" />}
+                  />
+                  <LiquidGlassInput
+                    label="Enseignant"
+                    placeholder="Sélectionner un enseignant"
+                    icon={<User className="w-5 h-5" />}
+                  />
+                </div>
+                
+                <LiquidGlassInput
+                  label="Description"
+                  placeholder="Description complète du cours..."
+                  icon={<FileText className="w-5 h-5" />}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <LiquidGlassInput
+                    label="Date de début"
+                    placeholder="JJ/MM/AAAA"
+                    icon={<Calendar className="w-5 h-5" />}
+                  />
+                  <LiquidGlassInput
+                    label="Durée (heures)"
+                    placeholder="Ex: 40"
+                    icon={<Clock className="w-5 h-5" />}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex space-x-4 mt-8">
+                <LiquidGlassButton
+                  variant="secondary"
+                  className="flex-1"
+                  onClick={() => setShowCourseModal(false)}
+                >
+                  Annuler
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  variant="primary"
+                  className="flex-1"
+                  onClick={() => {
+                    console.log('Création cours KLASSCI')
+                    setShowCourseModal(false)
+                  }}
+                >
+                  Créer le cours
+                </LiquidGlassButton>
+              </div>
+            </LiquidGlassCard>
+          </motion.div>
+        </div>
+      )}
+    </LiquidGlassBackground>
   )
 }

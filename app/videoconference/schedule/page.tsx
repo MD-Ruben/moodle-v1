@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { 
@@ -19,28 +19,18 @@ import {
   Play,
   Filter,
   MapPin,
-  Bell
+  Bell,
+  Sparkles,
+  X
 } from 'lucide-react'
-import { 
-  Input,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Chip,
-  Select,
-  SelectItem,
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Textarea,
-  Switch,
-  Divider,
-  Avatar,
-  AvatarGroup
-} from '@nextui-org/react'
+import {
+  KlassciCard,
+  KlassciModal,
+  KlassciInputField,
+  KlassciSelectField,
+  KlassciTextareaField,
+  KlassciButton
+} from '@/components/ui'
 
 interface VideoSession {
   id: number
@@ -50,7 +40,7 @@ interface VideoSession {
   instructor: string
   date: string
   time: string
-  duration: number // minutes
+  duration: number
   platform: 'zoom' | 'teams' | 'meet' | 'webex'
   meetingLink: string
   maxParticipants: number
@@ -69,6 +59,8 @@ export default function SchedulePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [selectedSession, setSelectedSession] = useState<VideoSession | null>(null)
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
+  const [sessions, setSessions] = useState<VideoSession[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   const [newSession, setNewSession] = useState({
     title: '',
@@ -85,106 +77,51 @@ export default function SchedulePage() {
     requirements: ['']
   })
 
-  // Mock data - sessions fictives
-  const mockSessions: VideoSession[] = [
-    {
-      id: 1,
-      title: 'Introduction aux Fondations Spéciales',
-      description: 'Présentation des techniques de fondations profondes et leurs applications.',
-      course: 'Gros Œuvre Fondamental',
-      instructor: 'Marie Dubois',
-      date: '2024-01-30',
-      time: '14:00',
-      duration: 90,
-      platform: 'zoom',
-      meetingLink: 'https://zoom.us/j/123456789',
-      maxParticipants: 30,
-      registeredParticipants: 25,
-      status: 'scheduled',
-      isRecorded: true,
-      isPublic: false,
-      agenda: ['Introduction aux fondations', 'Types de fondations profondes', 'Cas pratiques', 'Questions/Réponses'],
-      participants: ['Pierre Martin', 'Sophie Bernard', 'Jean Leroy', 'Alice Moreau'],
-      requirements: ['Avoir suivi le module 3', 'Préparer les documents de cas d\'étude']
-    },
-    {
-      id: 2,
-      title: 'Atelier Pratique : Utilisation des EPI',
-      description: 'Session interactive sur le bon usage des équipements de protection individuelle.',
-      course: 'Sécurité Chantier',
-      instructor: 'Pierre Martin',
-      date: '2024-01-28',
-      time: '10:00',
-      duration: 60,
-      platform: 'teams',
-      meetingLink: 'https://teams.microsoft.com/l/meetup-join/123',
-      maxParticipants: 20,
-      registeredParticipants: 18,
-      status: 'live',
-      isRecorded: true,
-      isPublic: true,
-      agenda: ['Présentation des EPI', 'Démonstration pratique', 'Quiz interactif'],
-      participants: ['Marie Dubois', 'Sophie Bernard', 'Lucas Moreau'],
-      requirements: ['Caméra activée obligatoire', 'Avoir ses EPI à portée de main']
-    },
-    {
-      id: 3,
-      title: 'Webinaire : Nouvelles Normes 2024',
-      description: 'Présentation des nouvelles réglementations en vigueur dans le BTP.',
-      course: 'Réglementation',
-      instructor: 'Sophie Bernard',
-      date: '2024-01-25',
-      time: '16:00',
-      duration: 120,
-      platform: 'meet',
-      meetingLink: 'https://meet.google.com/abc-defg-hij',
-      maxParticipants: 50,
-      registeredParticipants: 42,
-      status: 'completed',
-      isRecorded: true,
-      isPublic: true,
-      agenda: ['Évolutions réglementaires', 'Impact sur les pratiques', 'Calendrier de mise en œuvre'],
-      participants: ['Marie Dubois', 'Pierre Martin', 'Jean Leroy'],
-      requirements: ['Aucun prérequis']
-    },
-    {
-      id: 4,
-      title: 'Session Q&A - Projet Final',
-      description: 'Session de questions/réponses pour le projet de fin de formation.',
-      course: 'Management Projet',
-      instructor: 'Jean Leroy',
-      date: '2024-02-02',
-      time: '15:30',
-      duration: 45,
-      platform: 'zoom',
-      meetingLink: 'https://zoom.us/j/987654321',
-      maxParticipants: 25,
-      registeredParticipants: 12,
-      status: 'scheduled',
-      isRecorded: false,
-      isPublic: false,
-      agenda: ['Questions sur le projet', 'Conseils méthodologiques', 'Planning de soutenance'],
-      participants: ['Marie Dubois', 'Pierre Martin'],
-      requirements: ['Avoir commencé son projet final']
+  // Simule le chargement des données depuis l'API
+  useEffect(() => {
+    const loadSessions = async () => {
+      setIsLoading(true)
+      try {
+        // Ici on ferait un appel API : const response = await fetch('/api/videoconferences')
+        // const data = await response.json()
+        // setSessions(data.sessions || [])
+        
+        // Pour l'instant, on initialise avec un tableau vide (pas de mock)
+        setSessions([])
+      } catch (error) {
+        console.error('Erreur lors du chargement des sessions:', error)
+        setSessions([])
+      } finally {
+        setIsLoading(false)
+      }
     }
-  ]
+
+    loadSessions()
+  }, [])
 
   const platforms = [
-    { key: 'zoom', label: 'Zoom', color: 'primary', icon: '📹' },
-    { key: 'teams', label: 'Microsoft Teams', color: 'secondary', icon: '👥' },
-    { key: 'meet', label: 'Google Meet', color: 'success', icon: '📱' },
-    { key: 'webex', label: 'Cisco Webex', color: 'warning', icon: '💻' }
+    { value: 'zoom', label: 'Zoom' },
+    { value: 'teams', label: 'Microsoft Teams' },
+    { value: 'meet', label: 'Google Meet' },
+    { value: 'webex', label: 'Cisco Webex' }
   ]
 
   const filterOptions = [
-    { key: 'all', label: 'Toutes les sessions' },
-    { key: 'scheduled', label: 'Programmées' },
-    { key: 'live', label: 'En cours' },
-    { key: 'completed', label: 'Terminées' },
-    { key: 'cancelled', label: 'Annulées' }
+    { value: 'all', label: 'Toutes les sessions' },
+    { value: 'scheduled', label: 'Programmées' },
+    { value: 'live', label: 'En cours' },
+    { value: 'completed', label: 'Terminées' },
+    { value: 'cancelled', label: 'Annulées' }
   ]
 
-  const filteredSessions = mockSessions.filter(session => {
+  const courseOptions = [
+    { value: 'gros-oeuvre', label: 'Gros Œuvre Fondamental' },
+    { value: 'securite', label: 'Sécurité Chantier' },
+    { value: 'management', label: 'Management Projet' },
+    { value: 'electricite', label: 'Second Œuvre Électricité' }
+  ]
+
+  const filteredSessions = sessions.filter(session => {
     const matchesSearch = 
       session.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       session.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -199,20 +136,16 @@ export default function SchedulePage() {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'scheduled':
-        return { color: 'primary', label: 'Programmée', icon: Calendar }
+        return { color: 'text-[#0453cb]', bg: 'bg-[#0453cb]/10', label: 'Programmée' }
       case 'live':
-        return { color: 'success', label: 'En cours', icon: Play }
+        return { color: 'text-[#10b981]', bg: 'bg-[#10b981]/10', label: 'En cours' }
       case 'completed':
-        return { color: 'default', label: 'Terminée', icon: Eye }
+        return { color: 'text-[#6b7280]', bg: 'bg-[#6b7280]/10', label: 'Terminée' }
       case 'cancelled':
-        return { color: 'danger', label: 'Annulée', icon: Trash2 }
+        return { color: 'text-[#ef4444]', bg: 'bg-[#ef4444]/10', label: 'Annulée' }
       default:
-        return { color: 'default', label: status, icon: Video }
+        return { color: 'text-[#6b7280]', bg: 'bg-[#6b7280]/10', label: status }
     }
-  }
-
-  const getPlatformConfig = (platform: string) => {
-    return platforms.find(p => p.key === platform) || platforms[0]
   }
 
   const formatDate = (date: string) => {
@@ -224,44 +157,39 @@ export default function SchedulePage() {
     })
   }
 
-  const formatTime = (time: string) => {
-    return time
-  }
-
-  const isSessionToday = (date: string) => {
-    const sessionDate = new Date(date).toDateString()
-    const today = new Date().toDateString()
-    return sessionDate === today
-  }
-
-  const getSessionProgress = (registered: number, max: number) => {
-    return (registered / max) * 100
-  }
-
-  const openSessionDetails = (session: VideoSession) => {
-    setSelectedSession(session)
-    setIsDetailsModalOpen(true)
-  }
-
-  const createSession = () => {
-    // Simulation de création
-    console.log('Creating session:', newSession)
-    setIsCreateModalOpen(false)
-    // Reset form
-    setNewSession({
-      title: '',
-      description: '',
-      course: '',
-      date: '',
-      time: '',
-      duration: 60,
-      platform: 'zoom',
-      maxParticipants: 30,
-      isRecorded: true,
-      isPublic: false,
-      agenda: [''],
-      requirements: ['']
-    })
+  const createSession = async () => {
+    try {
+      // Ici on ferait l'appel API pour créer la session
+      // const response = await fetch('/api/videoconferences', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify(newSession)
+      // })
+      
+      console.log('Creating session:', newSession)
+      setIsCreateModalOpen(false)
+      
+      // Reset form
+      setNewSession({
+        title: '',
+        description: '',
+        course: '',
+        date: '',
+        time: '',
+        duration: 60,
+        platform: 'zoom',
+        maxParticipants: 30,
+        isRecorded: true,
+        isPublic: false,
+        agenda: [''],
+        requirements: ['']
+      })
+      
+      // Recharger la liste des sessions
+      // loadSessions()
+    } catch (error) {
+      console.error('Erreur lors de la création de la session:', error)
+    }
   }
 
   const addAgendaItem = () => {
@@ -288,32 +216,48 @@ export default function SchedulePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-green-50">
-      {/* Header */}
-      <header className="bg-white/95 backdrop-blur-2xl border-b border-white/20 sticky top-0 z-50 shadow-lg">
+    <div className="min-h-screen bg-[#f1f5f9]">
+      {/* Navigation Header */}
+      <div className="bg-[#ffffff] border-b border-[#0453cb]/10 sticky top-0 z-50">
         <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Link href="/dashboard/student" className="p-2 hover:bg-gray-100 rounded-xl transition-colors duration-300">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
-              </Link>
-              <div>
-                <h1 className="text-2xl font-black text-green-700">Visioconférences</h1>
-                <p className="text-sm font-semibold text-gray-600">Planning des sessions</p>
+          <div className="flex items-center gap-6">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center space-x-4">
+                <Link href="/dashboard/teacher">
+                  <button className="p-2 hover:bg-[#0453cb]/5 rounded-xl transition-colors duration-300">
+                    <ArrowLeft className="w-6 h-6 text-[#6b7280]" />
+                  </button>
+                </Link>
+                <div>
+                  <h1 className="text-4xl font-black text-[#111827] mb-1 flex items-center gap-3">
+                    <Video className="w-8 h-8 text-[#0453cb]" />
+                    Visioconférences KLASSCI
+                  </h1>
+                  <p className="text-lg text-[#6b7280] font-medium">
+                    Planifiez et gérez vos sessions de formation à distance
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
-              <Button 
-                color="success" 
-                onPress={() => setIsCreateModalOpen(true)}
+            
+            <div className="flex flex-wrap gap-3 lg:flex-shrink-0">
+              <KlassciButton
+                variant="primary"
                 startContent={<Plus className="w-4 h-4" />}
+                onClick={() => setIsCreateModalOpen(true)}
               >
                 Planifier session
-              </Button>
+              </KlassciButton>
+              <KlassciButton
+                variant="secondary"
+                startContent={<Settings className="w-4 h-4" />}
+              >
+                Paramètres
+              </KlassciButton>
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       <div className="container mx-auto px-6 py-8">
         {/* Search and Filters */}
@@ -321,45 +265,35 @@ export default function SchedulePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 mb-8"
+          className="mb-8"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex flex-col md:flex-row gap-4 flex-1">
-              {/* Search */}
-              <div className="relative flex-1 min-w-[300px]">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 z-10" />
-                <Input
+          <KlassciCard
+            title="Recherche et Filtres"
+            icon={<Search className="w-5 h-5" />}
+          >
+            <div className="flex flex-col lg:flex-row gap-4">
+              <div className="flex-1">
+                <KlassciInputField
+                  label="Rechercher une session"
                   type="text"
-                  placeholder="Rechercher une session..."
+                  placeholder="Titre, cours, instructeur..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full"
-                  variant="bordered"
-                  size="lg"
-                  classNames={{
-                    input: "bg-white pl-12",
-                    inputWrapper: "bg-white border-gray-300 shadow-sm hover:border-green-400 data-[hover=true]:border-green-400 group-data-[focus=true]:border-green-500"
-                  }}
+                  startContent={<Search className="w-4 h-4" />}
                 />
               </div>
-
-              {/* Filter */}
-              <Select
-                placeholder="Filtrer"
-                selectedKeys={[selectedFilter]}
-                onSelectionChange={(keys) => setSelectedFilter(Array.from(keys)[0] as string)}
-                className="min-w-[200px]"
-                variant="bordered"
-                startContent={<Filter className="w-4 h-4 text-gray-400" />}
-              >
-                {filterOptions.map((option) => (
-                  <SelectItem key={option.key} value={option.key}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </Select>
+              
+              <div className="min-w-[200px]">
+                <KlassciSelectField
+                  label="Filtrer par statut"
+                  placeholder="Tous les statuts"
+                  value={selectedFilter}
+                  onChange={(value) => setSelectedFilter(value)}
+                  options={filterOptions}
+                />
+              </div>
             </div>
-          </div>
+          </KlassciCard>
         </motion.div>
 
         {/* Stats Cards */}
@@ -369,522 +303,394 @@ export default function SchedulePage() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
         >
-          <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-            <CardBody className="text-center p-4">
-              <Calendar className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSessions.filter(s => s.status === 'scheduled').length}</div>
-              <div className="text-sm opacity-90">Programmées</div>
-            </CardBody>
-          </Card>
+          <div className="bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between mb-4">
+              <Calendar className="w-8 h-8" />
+              <span className="text-2xl font-black">
+                {sessions.filter(s => s.status === 'scheduled').length}
+              </span>
+            </div>
+            <div className="text-sm opacity-90 font-medium">Programmées</div>
+          </div>
           
-          <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
-            <CardBody className="text-center p-4">
-              <Play className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSessions.filter(s => s.status === 'live').length}</div>
-              <div className="text-sm opacity-90">En cours</div>
-            </CardBody>
-          </Card>
+          <div className="bg-gradient-to-r from-[#10b981] to-[#059669] rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between mb-4">
+              <Play className="w-8 h-8" />
+              <span className="text-2xl font-black">
+                {sessions.filter(s => s.status === 'live').length}
+              </span>
+            </div>
+            <div className="text-sm opacity-90 font-medium">En cours</div>
+          </div>
           
-          <Card className="bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-            <CardBody className="text-center p-4">
-              <Users className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">
-                {mockSessions.reduce((acc, s) => acc + s.registeredParticipants, 0)}
-              </div>
-              <div className="text-sm opacity-90">Participants</div>
-            </CardBody>
-          </Card>
+          <div className="bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between mb-4">
+              <Users className="w-8 h-8" />
+              <span className="text-2xl font-black">
+                {sessions.reduce((acc, s) => acc + s.registeredParticipants, 0)}
+              </span>
+            </div>
+            <div className="text-sm opacity-90 font-medium">Participants</div>
+          </div>
           
-          <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
-            <CardBody className="text-center p-4">
-              <Video className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSessions.filter(s => s.status === 'completed').length}</div>
-              <div className="text-sm opacity-90">Terminées</div>
-            </CardBody>
-          </Card>
+          <div className="bg-gradient-to-r from-[#06b6d4] to-[#0891b2] rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between mb-4">
+              <Eye className="w-8 h-8" />
+              <span className="text-2xl font-black">
+                {sessions.filter(s => s.status === 'completed').length}
+              </span>
+            </div>
+            <div className="text-sm opacity-90 font-medium">Terminées</div>
+          </div>
         </motion.div>
 
         {/* Sessions List */}
-        <div className="space-y-6">
-          {filteredSessions.map((session, index) => (
-            <motion.div
-              key={session.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-            >
-              <Card className={`overflow-hidden ${isSessionToday(session.date) ? 'ring-2 ring-green-500 bg-green-50/30' : ''}`}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center space-x-4">
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-bold ${
-                        session.status === 'scheduled' ? 'bg-blue-500' :
-                        session.status === 'live' ? 'bg-green-500' :
-                        session.status === 'completed' ? 'bg-gray-500' :
-                        'bg-red-500'
-                      }`}>
-                        {getPlatformConfig(session.platform).icon}
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold">{session.title}</h3>
-                        <p className="text-gray-600">{session.course} • {session.instructor}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Chip 
-                        size="sm" 
-                        color={getStatusConfig(session.status).color}
-                        variant="flat"
-                      >
-                        {getStatusConfig(session.status).label}
-                      </Chip>
-                      <Chip 
-                        size="sm" 
-                        color={getPlatformConfig(session.platform).color}
-                        variant="bordered"
-                      >
-                        {getPlatformConfig(session.platform).label}
-                      </Chip>
-                    </div>
-                  </div>
-                </CardHeader>
-                
-                <CardBody className="pt-0">
-                  <p className="text-gray-600 mb-4">{session.description}</p>
-                  
-                  {/* Session Info Grid */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div className="flex items-center space-x-2">
-                      <Calendar className="w-5 h-5 text-gray-400" />
-                      <div>
-                        <div className="font-medium text-sm">Date</div>
-                        <div className={`text-sm ${isSessionToday(session.date) ? 'text-green-600 font-semibold' : 'text-gray-600'}`}>
-                          {formatDate(session.date)}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Clock className="w-5 h-5 text-gray-400" />
-                      <div>
-                        <div className="font-medium text-sm">Heure</div>
-                        <div className="text-gray-600 text-sm">{formatTime(session.time)}</div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Users className="w-5 h-5 text-gray-400" />
-                      <div>
-                        <div className="font-medium text-sm">Participants</div>
-                        <div className="text-gray-600 text-sm">
-                          {session.registeredParticipants}/{session.maxParticipants}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Clock className="w-5 h-5 text-gray-400" />
-                      <div>
-                        <div className="font-medium text-sm">Durée</div>
-                        <div className="text-gray-600 text-sm">{session.duration} min</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Participation Progress */}
-                  <div className="mb-4">
-                    <div className="flex justify-between text-sm mb-1">
-                      <span>Inscriptions</span>
-                      <span className="font-semibold">
-                        {session.registeredParticipants}/{session.maxParticipants}
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="h-2 bg-green-600 rounded-full transition-all duration-500"
-                        style={{ width: `${getSessionProgress(session.registeredParticipants, session.maxParticipants)}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Participants Avatars */}
-                  {session.participants.length > 0 && (
-                    <div className="mb-4">
-                      <div className="text-sm font-medium mb-2">Intervenants</div>
-                      <AvatarGroup isBordered max={5}>
-                        {session.participants.map((participant, pIndex) => (
-                          <Avatar
-                            key={pIndex}
-                            name={participant.split(' ').map(n => n[0]).join('')}
-                            className="bg-green-600 text-white"
-                            size="sm"
-                          />
-                        ))}
-                      </AvatarGroup>
-                    </div>
-                  )}
-
-                  {/* Features */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {session.isRecorded && (
-                      <Chip size="sm" variant="bordered" startContent="🎥">Enregistré</Chip>
-                    )}
-                    {session.isPublic && (
-                      <Chip size="sm" variant="bordered" startContent="🌐">Public</Chip>
-                    )}
-                    {isSessionToday(session.date) && (
-                      <Chip size="sm" color="success" variant="flat" startContent="📅">Aujourd'hui</Chip>
-                    )}
-                  </div>
-
-                  <Divider className="my-4" />
-
-                  {/* Actions */}
-                  <div className="flex flex-wrap gap-2">
-                    {session.status === 'live' && (
-                      <Link href={`/videoconference/live/${session.id}`}>
-                        <Button
-                          color="success"
-                          startContent={<Play className="w-4 h-4" />}
-                        >
-                          Rejoindre
-                        </Button>
-                      </Link>
-                    )}
-                    
-                    {session.status === 'scheduled' && (
-                      <Button
-                        color="primary"
-                        variant="bordered"
-                        startContent={<Bell className="w-4 h-4" />}
-                      >
-                        Rappel
-                      </Button>
-                    )}
-                    
-                    <Button
-                      variant="bordered"
-                      onPress={() => openSessionDetails(session)}
-                      startContent={<Eye className="w-4 h-4" />}
-                    >
-                      Détails
-                    </Button>
-                    
-                    <Button
-                      variant="bordered"
-                      startContent={<Copy className="w-4 h-4" />}
-                    >
-                      Lien
-                    </Button>
-                    
-                    {session.status === 'completed' && (
-                      <Link href={`/videoconference/replay/${session.id}`}>
-                        <Button
-                          variant="bordered"
-                          startContent={<Video className="w-4 h-4" />}
-                        >
-                          Replay
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </CardBody>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Empty State */}
-        {filteredSessions.length === 0 && (
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="w-16 h-16 border-4 border-[#0453cb] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-[#6b7280] font-medium">Chargement des sessions...</p>
+          </div>
+        ) : filteredSessions.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center py-12"
+            className="text-center py-16"
           >
-            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Video className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucune session trouvée</h3>
-            <p className="text-gray-600 mb-6">
-              Essayez de modifier vos critères de recherche ou planifiez une nouvelle session.
-            </p>
-            <Button 
-              color="success" 
-              onPress={() => setIsCreateModalOpen(true)}
-              startContent={<Plus className="w-4 h-4" />}
-            >
-              Planifier une session
-            </Button>
+            <KlassciCard>
+              <div className="flex flex-col items-center">
+                <div className="w-24 h-24 bg-[#0453cb]/10 rounded-full flex items-center justify-center mb-6">
+                  <Video className="w-12 h-12 text-[#0453cb]" />
+                </div>
+                <h3 className="text-2xl font-bold text-[#111827] mb-4">
+                  {sessions.length === 0 ? 'Aucune session planifiée' : 'Aucune session trouvée'}
+                </h3>
+                <p className="text-[#6b7280] mb-8 max-w-md font-medium">
+                  {sessions.length === 0 
+                    ? 'Commencez par planifier votre première session de visioconférence pour vos étudiants.' 
+                    : 'Essayez de modifier vos critères de recherche ou planifiez une nouvelle session.'
+                  }
+                </p>
+                <KlassciButton
+                  variant="primary"
+                  startContent={<Plus className="w-4 h-4" />}
+                  onClick={() => setIsCreateModalOpen(true)}
+                >
+                  Planifier une session
+                </KlassciButton>
+              </div>
+            </KlassciCard>
           </motion.div>
+        ) : (
+          <div className="space-y-6">
+            {filteredSessions.map((session, index) => (
+              <motion.div
+                key={session.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+              >
+                <KlassciCard>
+                  <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="w-16 h-16 bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-2xl flex items-center justify-center">
+                          <Video className="w-8 h-8 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-2xl font-bold text-[#111827] mb-1">{session.title}</h3>
+                          <p className="text-[#6b7280] font-medium">{session.course} • {session.instructor}</p>
+                        </div>
+                      </div>
+                      
+                      <p className="text-[#6b7280] mb-6 font-medium">{session.description}</p>
+                      
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div className="flex items-center gap-3">
+                          <Calendar className="w-5 h-5 text-[#0453cb]" />
+                          <div>
+                            <div className="font-semibold text-sm text-[#111827]">Date</div>
+                            <div className="text-sm text-[#6b7280]">{formatDate(session.date)}</div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                          <Clock className="w-5 h-5 text-[#0453cb]" />
+                          <div>
+                            <div className="font-semibold text-sm text-[#111827]">Heure</div>
+                            <div className="text-sm text-[#6b7280]">{session.time}</div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                          <Users className="w-5 h-5 text-[#0453cb]" />
+                          <div>
+                            <div className="font-semibold text-sm text-[#111827]">Participants</div>
+                            <div className="text-sm text-[#6b7280]">
+                              {session.registeredParticipants}/{session.maxParticipants}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                          <Clock className="w-5 h-5 text-[#0453cb]" />
+                          <div>
+                            <div className="font-semibold text-sm text-[#111827]">Durée</div>
+                            <div className="text-sm text-[#6b7280]">{session.duration} min</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-3">
+                        <div className={`px-3 py-1 rounded-full ${getStatusConfig(session.status).bg} ${getStatusConfig(session.status).color} font-semibold text-sm`}>
+                          {getStatusConfig(session.status).label}
+                        </div>
+                        <div className="px-3 py-1 rounded-full bg-[#0453cb]/10 text-[#0453cb] font-semibold text-sm">
+                          {platforms.find(p => p.value === session.platform)?.label}
+                        </div>
+                        {session.isRecorded && (
+                          <div className="px-3 py-1 rounded-full bg-[#10b981]/10 text-[#10b981] font-semibold text-sm">
+                            Enregistré
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 lg:flex-shrink-0">
+                      {session.status === 'live' && (
+                        <Link href={`/videoconference/live/${session.id}`}>
+                          <KlassciButton
+                            variant="success"
+                            startContent={<Play className="w-4 h-4" />}
+                          >
+                            Rejoindre
+                          </KlassciButton>
+                        </Link>
+                      )}
+                      
+                      <KlassciButton
+                        variant="secondary"
+                        startContent={<Eye className="w-4 h-4" />}
+                        onClick={() => {
+                          setSelectedSession(session)
+                          setIsDetailsModalOpen(true)
+                        }}
+                      >
+                        Détails
+                      </KlassciButton>
+                      
+                      <KlassciButton
+                        variant="secondary"
+                        startContent={<Copy className="w-4 h-4" />}
+                      >
+                        Lien
+                      </KlassciButton>
+                    </div>
+                  </div>
+                </KlassciCard>
+              </motion.div>
+            ))}
+          </div>
         )}
       </div>
 
       {/* Create Session Modal */}
-      <Modal 
-        isOpen={isCreateModalOpen} 
+      <KlassciModal
+        isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        size="4xl"
-        scrollBehavior="inside"
+        title="Planifier une nouvelle session"
+        subtitle="Créez une session de visioconférence pour vos étudiants"
+        variant="form"
+        size="lg"
+        icon={<Plus className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Annuler",
+            variant: "secondary",
+            onClick: () => setIsCreateModalOpen(false)
+          },
+          {
+            label: "Planifier",
+            variant: "primary",
+            onClick: createSession,
+            disabled: !newSession.title || !newSession.date || !newSession.time
+          }
+        ]}
       >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader>
-                <h3 className="text-xl font-bold">Planifier une nouvelle session</h3>
-              </ModalHeader>
-              
-              <ModalBody>
-                <div className="space-y-6">
-                  {/* Basic Info */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <Input
-                      label="Titre de la session"
-                      placeholder="Ex: Introduction aux fondations"
-                      value={newSession.title}
-                      onChange={(e) => setNewSession(prev => ({ ...prev, title: e.target.value }))}
-                      isRequired
-                    />
-                    
-                    <Select
-                      label="Cours associé"
-                      placeholder="Sélectionner un cours"
-                      selectedKeys={newSession.course ? [newSession.course] : []}
-                      onSelectionChange={(keys) => {
-                        const course = Array.from(keys)[0] as string
-                        setNewSession(prev => ({ ...prev, course }))
-                      }}
-                    >
-                      <SelectItem key="gros-oeuvre" value="gros-oeuvre">Gros Œuvre Fondamental</SelectItem>
-                      <SelectItem key="securite" value="securite">Sécurité Chantier</SelectItem>
-                      <SelectItem key="management" value="management">Management Projet</SelectItem>
-                      <SelectItem key="electricite" value="electricite">Second Œuvre Électricité</SelectItem>
-                    </Select>
-                  </div>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <KlassciInputField
+              label="Titre de la session"
+              type="text"
+              placeholder="Ex: Introduction aux fondations"
+              value={newSession.title}
+              onChange={(e) => setNewSession(prev => ({ ...prev, title: e.target.value }))}
+              required
+            />
+            
+            <KlassciSelectField
+              label="Cours associé"
+              placeholder="Sélectionner un cours"
+              value={newSession.course}
+              onChange={(value) => setNewSession(prev => ({ ...prev, course: value }))}
+              options={courseOptions}
+              required
+            />
+          </div>
 
-                  <Textarea
-                    label="Description"
-                    placeholder="Décrivez le contenu de la session..."
-                    value={newSession.description}
-                    onChange={(e) => setNewSession(prev => ({ ...prev, description: e.target.value }))}
-                    minRows={3}
+          <KlassciTextareaField
+            label="Description"
+            placeholder="Décrivez le contenu de la session..."
+            value={newSession.description}
+            onChange={(e) => setNewSession(prev => ({ ...prev, description: e.target.value }))}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <KlassciInputField
+              label="Date"
+              type="date"
+              value={newSession.date}
+              onChange={(e) => setNewSession(prev => ({ ...prev, date: e.target.value }))}
+              required
+            />
+            
+            <KlassciInputField
+              label="Heure"
+              type="time"
+              value={newSession.time}
+              onChange={(e) => setNewSession(prev => ({ ...prev, time: e.target.value }))}
+              required
+            />
+            
+            <KlassciInputField
+              label="Durée (minutes)"
+              type="number"
+              value={newSession.duration.toString()}
+              onChange={(e) => setNewSession(prev => ({ ...prev, duration: parseInt(e.target.value) || 60 }))}
+              min={15}
+              max={300}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <KlassciSelectField
+              label="Plateforme"
+              value={newSession.platform}
+              onChange={(value) => setNewSession(prev => ({ ...prev, platform: value as any }))}
+              options={platforms}
+            />
+            
+            <KlassciInputField
+              label="Participants max"
+              type="number"
+              value={newSession.maxParticipants.toString()}
+              onChange={(e) => setNewSession(prev => ({ ...prev, maxParticipants: parseInt(e.target.value) || 30 }))}
+              min={1}
+              max={500}
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-[#111827] mb-3">Ordre du jour</label>
+            <div className="space-y-3">
+              {newSession.agenda.map((item, index) => (
+                <div key={index} className="flex gap-3">
+                  <KlassciInputField
+                    placeholder={`Point ${index + 1}`}
+                    value={item}
+                    onChange={(e) => updateAgendaItem(index, e.target.value)}
+                    className="flex-1"
                   />
-
-                  {/* Date & Time */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Input
-                      type="date"
-                      label="Date"
-                      value={newSession.date}
-                      onChange={(e) => setNewSession(prev => ({ ...prev, date: e.target.value }))}
-                      isRequired
-                    />
-                    
-                    <Input
-                      type="time"
-                      label="Heure"
-                      value={newSession.time}
-                      onChange={(e) => setNewSession(prev => ({ ...prev, time: e.target.value }))}
-                      isRequired
-                    />
-                    
-                    <Input
-                      type="number"
-                      label="Durée (minutes)"
-                      value={newSession.duration.toString()}
-                      onChange={(e) => setNewSession(prev => ({ ...prev, duration: parseInt(e.target.value) || 60 }))}
-                      min={15}
-                      max={300}
-                    />
-                  </div>
-
-                  {/* Platform & Settings */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Select
-                      label="Plateforme"
-                      selectedKeys={[newSession.platform]}
-                      onSelectionChange={(keys) => {
-                        const platform = Array.from(keys)[0] as 'zoom' | 'teams' | 'meet' | 'webex'
-                        setNewSession(prev => ({ ...prev, platform }))
-                      }}
+                  {newSession.agenda.length > 1 && (
+                    <button
+                      onClick={() => removeAgendaItem(index)}
+                      className="p-3 text-[#ef4444] hover:bg-[#ef4444]/10 rounded-xl transition-colors"
                     >
-                      {platforms.map((platform) => (
-                        <SelectItem key={platform.key} value={platform.key}>
-                          {platform.icon} {platform.label}
-                        </SelectItem>
-                      ))}
-                    </Select>
-                    
-                    <Input
-                      type="number"
-                      label="Participants max"
-                      value={newSession.maxParticipants.toString()}
-                      onChange={(e) => setNewSession(prev => ({ ...prev, maxParticipants: parseInt(e.target.value) || 30 }))}
-                      min={1}
-                      max={500}
-                    />
-                  </div>
-
-                  {/* Options */}
-                  <div className="flex flex-col space-y-4">
-                    <Switch
-                      isSelected={newSession.isRecorded}
-                      onValueChange={(value) => setNewSession(prev => ({ ...prev, isRecorded: value }))}
-                    >
-                      Enregistrer la session
-                    </Switch>
-                    
-                    <Switch
-                      isSelected={newSession.isPublic}
-                      onValueChange={(value) => setNewSession(prev => ({ ...prev, isPublic: value }))}
-                    >
-                      Session publique
-                    </Switch>
-                  </div>
-
-                  {/* Agenda */}
-                  <div>
-                    <label className="block font-medium mb-2">Ordre du jour</label>
-                    <div className="space-y-2">
-                      {newSession.agenda.map((item, index) => (
-                        <div key={index} className="flex space-x-2">
-                          <Input
-                            placeholder={`Point ${index + 1}`}
-                            value={item}
-                            onChange={(e) => updateAgendaItem(index, e.target.value)}
-                            className="flex-1"
-                          />
-                          {newSession.agenda.length > 1 && (
-                            <Button
-                              isIconOnly
-                              color="danger"
-                              variant="light"
-                              onPress={() => removeAgendaItem(index)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </div>
-                      ))}
-                      <Button
-                        variant="bordered"
-                        onPress={addAgendaItem}
-                        startContent={<Plus className="w-4 h-4" />}
-                        className="w-fit"
-                      >
-                        Ajouter un point
-                      </Button>
-                    </div>
-                  </div>
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
-              </ModalBody>
-              
-              <ModalFooter>
-                <Button variant="bordered" onPress={onClose}>
-                  Annuler
-                </Button>
-                <Button 
-                  color="success" 
-                  onPress={createSession}
-                  isDisabled={!newSession.title || !newSession.date || !newSession.time}
-                >
-                  Planifier la session
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
+              ))}
+              <KlassciButton
+                variant="secondary"
+                startContent={<Plus className="w-4 h-4" />}
+                onClick={addAgendaItem}
+                className="w-fit"
+              >
+                Ajouter un point
+              </KlassciButton>
+            </div>
+          </div>
+        </div>
+      </KlassciModal>
 
       {/* Session Details Modal */}
-      <Modal 
-        isOpen={isDetailsModalOpen} 
+      <KlassciModal
+        isOpen={isDetailsModalOpen}
         onClose={() => setIsDetailsModalOpen(false)}
-        size="3xl"
-        scrollBehavior="inside"
+        title={selectedSession?.title || 'Détails de la session'}
+        subtitle={selectedSession ? `${selectedSession.course} • ${selectedSession.instructor}` : ''}
+        variant="info"
+        size="lg"
+        icon={<Eye className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Fermer",
+            variant: "primary",
+            onClick: () => setIsDetailsModalOpen(false)
+          }
+        ]}
       >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader>
-                <h3 className="text-xl font-bold">{selectedSession?.title}</h3>
-              </ModalHeader>
-              
-              <ModalBody>
-                {selectedSession && (
-                  <div className="space-y-6">
-                    {/* Session Info */}
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-gray-600 mb-2">{selectedSession.description}</p>
-                      <div className="text-sm text-gray-500">
-                        {selectedSession.course} • {selectedSession.instructor}
-                      </div>
-                    </div>
+        {selectedSession && (
+          <div className="space-y-6">
+            <div className="bg-[#0453cb]/5 border border-[#0453cb]/10 p-4 rounded-xl">
+              <p className="text-[#6b7280] mb-2 font-medium">{selectedSession.description}</p>
+            </div>
 
-                    {/* Agenda */}
-                    {selectedSession.agenda.length > 0 && (
-                      <div>
-                        <h4 className="font-medium mb-2">Ordre du jour</h4>
-                        <ul className="space-y-1">
-                          {selectedSession.agenda.map((item, index) => (
-                            <li key={index} className="flex items-center space-x-2 text-sm">
-                              <div className="w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
-                                {index + 1}
-                              </div>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+            {selectedSession.agenda.length > 0 && (
+              <div>
+                <h4 className="font-bold text-[#111827] mb-3">Ordre du jour</h4>
+                <ul className="space-y-2">
+                  {selectedSession.agenda.map((item, index) => (
+                    <li key={index} className="flex items-center gap-3">
+                      <div className="w-6 h-6 bg-[#0453cb] text-white rounded-full flex items-center justify-center text-xs font-bold">
+                        {index + 1}
                       </div>
-                    )}
+                      <span className="text-[#6b7280] font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-                    {/* Requirements */}
-                    {selectedSession.requirements.length > 0 && (
-                      <div>
-                        <h4 className="font-medium mb-2">Prérequis</h4>
-                        <ul className="space-y-1 text-sm">
-                          {selectedSession.requirements.map((req, index) => (
-                            <li key={index} className="flex items-start space-x-2">
-                              <span className="text-green-500 mt-1">•</span>
-                              <span>{req}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+            {selectedSession.requirements.length > 0 && (
+              <div>
+                <h4 className="font-bold text-[#111827] mb-3">Prérequis</h4>
+                <ul className="space-y-2">
+                  {selectedSession.requirements.map((req, index) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <span className="text-[#0453cb] mt-1">•</span>
+                      <span className="text-[#6b7280] font-medium">{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-                    {/* Meeting Link */}
-                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                      <h4 className="font-medium mb-2">Lien de connexion</h4>
-                      <div className="flex items-center space-x-2">
-                        <code className="flex-1 bg-white p-2 rounded text-sm border">
-                          {selectedSession.meetingLink}
-                        </code>
-                        <Button size="sm" variant="bordered" startContent={<Copy className="w-3 h-3" />}>
-                          Copier
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </ModalBody>
-              
-              <ModalFooter>
-                <Button variant="bordered" onPress={onClose}>
-                  Fermer
-                </Button>
-                {selectedSession?.status === 'live' && (
-                  <Link href={`/videoconference/live/${selectedSession.id}`}>
-                    <Button color="success" startContent={<Play className="w-4 h-4" />}>
-                      Rejoindre
-                    </Button>
-                  </Link>
-                )}
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
+            <div className="bg-[#10b981]/5 border border-[#10b981]/20 p-4 rounded-xl">
+              <h4 className="font-bold text-[#111827] mb-3">Lien de connexion</h4>
+              <div className="flex gap-3">
+                <code className="flex-1 bg-[#ffffff] p-3 rounded-lg text-sm border font-medium">
+                  {selectedSession.meetingLink}
+                </code>
+                <button className="px-4 py-2 bg-[#10b981] text-white rounded-lg hover:bg-[#059669] transition-colors font-semibold">
+                  <Copy className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </KlassciModal>
     </div>
   )
 }

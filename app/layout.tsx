@@ -1,35 +1,27 @@
-import type { Metadata } from "next";
-import { Inter, Poppins, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Poppins } from 'next/font/google';
 import "./globals.css";
 import { Providers } from "./providers";
 import { Toaster } from "react-hot-toast";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-poppins',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: "ES BTP - Plateforme Moodle",
+  title: "KLASSCI Moodle - Plateforme d'Apprentissage Moderne",
   description:
-    "Plateforme d'apprentissage moderne pour l'École Spéciale du Bâtiment et des Travaux Publics",
-  keywords: "ES BTP, Moodle, Formation, Bâtiment, Travaux Publics, École",
-  authors: [{ name: "ES BTP" }],
-  viewport: "width=device-width, initial-scale=1",
+    "Plateforme d'apprentissage moderne KLASSCI powered by Moodle - Formation digitale avancée",
+  keywords: "KLASSCI, Moodle, Formation, E-learning, Plateforme digitale, Éducation",
+  authors: [{ name: "KLASSCI" }],
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: "#16a34a",
 };
 
@@ -39,11 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="fr"
-      className={`${inter.variable} ${poppins.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className={`${inter.className} antialiased`}>
+    <html lang="fr">
+      <body className={`${poppins.variable} font-sans antialiased`}>
         <Providers>
           {children}
           <Toaster

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { generateDefaultPassword } from '@/lib/utils/password'
 import { 
   ArrowLeft,
   Search,
@@ -19,95 +20,66 @@ import {
   Download,
   Upload,
   UserCheck,
-  UserX
+  UserX,
+  ArrowRight
 } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { 
-  Modal, 
-  ModalContent, 
-  ModalHeader, 
-  ModalBody, 
-  ModalFooter,
-  Button,
-  Input,
-  Select,
-  SelectItem,
-  useDisclosure
-} from '@nextui-org/react'
+  DashboardNavbar
+} from '@/components/dashboard'
+import {
+  KlassciCard,
+  KlassciModal,
+  KlassciInputField,
+  KlassciSelectField,
+  KlassciButton
+} from '@/components/ui'
 
 export default function ManageUsersPage() {
+  const [users, setUsers] = useState<any[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedRole, setSelectedRole] = useState('all')
   const [selectedUsers, setSelectedUsers] = useState<number[]>([])
-  const {isOpen, onOpen, onOpenChange} = useDisclosure()
-  const {isOpen: isViewOpen, onOpen: onViewOpen, onOpenChange: onViewOpenChange} = useDisclosure()
-  const {isOpen: isEditOpen, onOpen: onEditOpen, onOpenChange: onEditOpenChange} = useDisclosure()
-  const {isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange} = useDisclosure()
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isViewOpen, setIsViewOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   
   const [newUser, setNewUser] = useState({
-    firstName: '',
-    lastName: '',
+    name: '',
     email: '',
     phone: '',
     role: 'student',
-    department: ''
+    department: '',
+    password: generateDefaultPassword()
   })
   
   const [selectedUser, setSelectedUser] = useState<any>(null)
   const [editUser, setEditUser] = useState<any>(null)
 
-  // Mock data
-  const users = [
-    {
-      id: 1,
-      firstName: 'Pierre',
-      lastName: 'Martin',
-      email: 'pierre.martin@esbtp.fr',
-      phone: '+33 6 12 34 56 78',
-      role: 'student',
-      department: 'Gros Œuvre',
-      status: 'active',
-      lastLogin: '2024-01-15 14:30',
-      joinDate: '2023-09-01'
-    },
-    {
-      id: 2,
-      firstName: 'Marie',
-      lastName: 'Dubois',
-      email: 'marie.dubois@esbtp.fr',
-      phone: '+33 6 23 45 67 89',
-      role: 'teacher',
-      department: 'Second Œuvre',
-      status: 'active',
-      lastLogin: '2024-01-15 16:45',
-      joinDate: '2022-03-15'
-    },
-    {
-      id: 3,
-      firstName: 'Jean',
-      lastName: 'Leroy',
-      email: 'jean.leroy@esbtp.fr',
-      phone: '+33 6 34 56 78 90',
-      role: 'student',
-      department: 'Génie Civil',
-      status: 'inactive',
-      lastLogin: '2024-01-10 09:15',
-      joinDate: '2023-11-20'
-    },
-    {
-      id: 4,
-      firstName: 'Sophie',
-      lastName: 'Bernard',
-      email: 'sophie.bernard@esbtp.fr',
-      phone: '+33 6 45 67 89 01',
-      role: 'admin',
-      department: 'Administration',
-      status: 'active',
-      lastLogin: '2024-01-15 18:20',
-      joinDate: '2021-06-10'
+  // Chargement des utilisateurs depuis l'API
+  useEffect(() => {
+    const loadUsers = async () => {
+      setIsLoading(true)
+      try {
+        // const response = await fetch('/api/users')
+        // const data = await response.json()
+        // setUsers(data)
+        
+        // Pour l'instant, on initialise avec un tableau vide (pas de mock)
+        setUsers([])
+      } catch (error) {
+        console.error('Erreur lors du chargement des utilisateurs:', error)
+        setUsers([])
+      } finally {
+        setIsLoading(false)
+      }
     }
-  ]
+    
+    loadUsers()
+  }, [])
 
   const getRoleIcon = (role: string) => {
     switch (role) {
@@ -128,9 +100,8 @@ export default function ManageUsersPage() {
   }
 
   const filteredUsers = users.filter(user => {
-    const matchesSearch = user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         user.email?.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesRole = selectedRole === 'all' || user.role === selectedRole
     return matchesSearch && matchesRole
   })
@@ -152,670 +123,674 @@ export default function ManageUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-green-50">
-      {/* Header */}
-      <header className="bg-white/95 backdrop-blur-2xl border-b border-white/20 sticky top-0 z-50 shadow-lg">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Link href="/dashboard/admin" className="p-2 hover:bg-gray-100 rounded-xl transition-colors duration-300">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
-              </Link>
-              <div className="relative">
-                <Image
-                  src="/logo.png"
-                  alt="ES BTP Logo"
-                  width={50}
-                  height={50}
-                  className="rounded-2xl shadow-lg"
-                />
-              </div>
-              <div>
-                <h1 className="text-2xl font-black text-green-700">Gestion des Utilisateurs</h1>
-                <p className="text-sm font-semibold text-gray-600">Gérer les comptes utilisateurs</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="klassci-dashboard">
+      <DashboardNavbar
+        user={{
+          name: "Administrateur KLASSCI",
+          role: "Admin",
+          initials: "AK"
+        }}
+        title="KLASSCI Moodle"
+        subtitle="Gestion des Utilisateurs"
+        searchPlaceholder="Rechercher un utilisateur..."
+        showSearch={true}
+        showNotifications={true}
+        notificationCount={2}
+      />
 
       <div className="container mx-auto px-6 py-8">
-        {/* Actions Header */}
+        {/* Header KLASSCI */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 mb-8"
+          className="klassci-header mb-8"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-green-600 rounded-2xl flex items-center justify-center shadow-lg">
-                <Users className="w-6 h-6 text-white" />
+          <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center space-x-3 mb-2">
+                <Link href="/dashboard/admin">
+                  <KlassciButton
+                    variant="secondary"
+                    size="sm"
+                    startContent={<ArrowLeft className="w-4 h-4" />}
+                  >
+                    Retour
+                  </KlassciButton>
+                </Link>
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  {filteredUsers.length} utilisateur{filteredUsers.length > 1 ? 's' : ''}
-                </h2>
-                <p className="text-sm text-gray-600">Total dans la base de données</p>
-              </div>
+              <h1 className="text-4xl font-black text-gray-900 mb-2 flex items-center gap-3">
+                <Users className="w-8 h-8 text-[#0453cb]" />
+                Gestion des Utilisateurs
+              </h1>
+              <p className="text-lg text-gray-600 font-medium">
+                {isLoading ? 'Chargement...' : `${filteredUsers.length} utilisateur${filteredUsers.length > 1 ? 's' : ''} trouvé${filteredUsers.length > 1 ? 's' : ''}`}
+              </p>
             </div>
             
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onPress={onOpen}
-                className="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-xl font-semibold"
+            <div className="flex flex-wrap gap-3 lg:flex-shrink-0">
+              <KlassciButton
+                variant="primary"
+                startContent={<Plus className="w-4 h-4" />}
+                onPress={() => setIsCreateOpen(true)}
               >
-                <Plus className="w-4 h-4" />
-                <span>Nouvel utilisateur</span>
-              </Button>
+                Nouvel utilisateur
+              </KlassciButton>
               
-              <button className="flex items-center space-x-2 bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-2xl hover:bg-gray-50 transition-all duration-300 shadow-lg font-semibold">
-                <Download className="w-4 h-4" />
-                <span>Exporter</span>
-              </button>
+              <KlassciButton
+                variant="secondary"
+                startContent={<Download className="w-4 h-4" />}
+              >
+                Exporter
+              </KlassciButton>
               
-              <button className="flex items-center space-x-2 bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-2xl hover:bg-gray-50 transition-all duration-300 shadow-lg font-semibold">
-                <Upload className="w-4 h-4" />
-                <span>Importer</span>
-              </button>
+              <KlassciButton
+                variant="secondary"
+                startContent={<Upload className="w-4 h-4" />}
+              >
+                Importer
+              </KlassciButton>
             </div>
           </div>
         </motion.div>
 
-        {/* Filters */}
+        {/* Filtres et Recherche KLASSCI */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 mb-8"
         >
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1">
-              <Input
-                type="text"
-                placeholder="Rechercher par nom, email..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                startContent={<Search className="text-gray-400 w-5 h-5" />}
-                variant="bordered"
-                className="w-full"
-                classNames={{
-                  input: "pl-2",
-                  inputWrapper: "rounded-2xl border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                }}
-              />
+          <KlassciCard
+            title="Recherche et Filtres"
+            icon={<Search className="w-5 h-5" />}
+            animate={true}
+            delay={0.1}
+          >
+            <div className="flex flex-col lg:flex-row gap-4">
+              {/* Search */}
+              <div className="flex-1">
+                <KlassciInputField
+                  name="search"
+                  label="Rechercher"
+                  type="text"
+                  placeholder="Rechercher par nom, email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  startContent={<Search className="w-4 h-4" />}
+                />
+              </div>
+              
+              {/* Role Filter */}
+              <div className="lg:w-64">
+                <KlassciSelectField
+                  name="role"
+                  label="Filtrer par rôle"
+                  placeholder="Tous les rôles"
+                  value={selectedRole}
+                  onChange={(value) => setSelectedRole(value)}
+                  options={[
+                    { key: 'all', label: 'Tous les rôles' },
+                    { key: 'student', label: 'Étudiants' },
+                    { key: 'teacher', label: 'Enseignants' },
+                    { key: 'admin', label: 'Administrateurs' }
+                  ]}
+                />
+              </div>
             </div>
-            
-            {/* Role Filter */}
-            <div className="lg:w-64">
-              <Select
-                selectedKeys={[selectedRole]}
-                onSelectionChange={(keys) => {
-                  const selectedKey = Array.from(keys)[0] as string
-                  setSelectedRole(selectedKey)
-                }}
-                variant="bordered"
-                placeholder="Filtrer par rôle"
-                classNames={{
-                  trigger: "rounded-2xl border-gray-200 focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-300 bg-white"
-                }}
-              >
-                <SelectItem key="all" value="all">Tous les rôles</SelectItem>
-                <SelectItem key="student" value="student">Étudiants</SelectItem>
-                <SelectItem key="teacher" value="teacher">Enseignants</SelectItem>
-                <SelectItem key="admin" value="admin">Administrateurs</SelectItem>
-              </Select>
-            </div>
-          </div>
+          </KlassciCard>
         </motion.div>
 
-        {/* Users Table */}
+        {/* Liste des Utilisateurs KLASSCI */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-xl border border-white/50 overflow-hidden"
         >
-          {/* Table Header */}
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <input
-                  type="checkbox"
-                  checked={selectedUsers.length === filteredUsers.length && filteredUsers.length > 0}
-                  onChange={handleSelectAll}
-                  className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                />
-                <span className="text-sm font-semibold text-gray-700">
-                  {selectedUsers.length > 0 && `${selectedUsers.length} sélectionné${selectedUsers.length > 1 ? 's' : ''}`}
+          <KlassciCard
+            title={`Liste des Utilisateurs (${filteredUsers.length})`}
+            icon={<Users className="w-5 h-5" />}
+            headerAction={
+              selectedUsers.length > 0 ? (
+                <div className="flex items-center space-x-2">
+                  <KlassciButton
+                    variant="success"
+                    size="sm"
+                    startContent={<UserCheck className="w-4 h-4" />}
+                  >
+                    Activer ({selectedUsers.length})
+                  </KlassciButton>
+                  <KlassciButton
+                    variant="danger"
+                    size="sm"
+                    startContent={<UserX className="w-4 h-4" />}
+                  >
+                    Désactiver
+                  </KlassciButton>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedUsers.length === filteredUsers.length && filteredUsers.length > 0}
+                    onChange={handleSelectAll}
+                    className="w-4 h-4 text-[#0453cb] border-gray-300 rounded focus:ring-[#0453cb]"
+                  />
+                  <span className="text-sm text-gray-600">Sélectionner tout</span>
+                </div>
+              )
+            }
+            animate={true}
+            delay={0.2}
+          >
+            {isLoading ? (
+              <div className="text-center py-12">
+                <div className="inline-flex items-center px-4 py-2 font-semibold leading-6 text-sm shadow rounded-md text-[#0453cb] bg-[#0453cb]/10 transition ease-in-out duration-150">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-[#0453cb]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Chargement des utilisateurs...
+                </div>
+              </div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="text-center py-12">
+                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur trouvé</h3>
+                <p className="text-gray-600 mb-6">
+                  {users.length === 0 
+                    ? "Aucun utilisateur n'est encore enregistré dans le système."
+                    : "Aucun utilisateur ne correspond à vos critères de recherche."
+                  }
+                </p>
+                <KlassciButton
+                  variant="primary"
+                  startContent={<Plus className="w-4 h-4" />}
+                  onPress={() => setIsCreateOpen(true)}
+                >
+                  Créer le premier utilisateur
+                </KlassciButton>
+              </div>
+            ) : (
+
+              <div className="space-y-4">
+                {filteredUsers.map((user, index) => {
+                  const RoleIcon = getRoleIcon(user.role)
+                  const initials = user.name ? user.name.split(' ').map(n => n[0]).join('').substring(0, 2) : '??'
+                  
+                  return (
+                    <motion.div
+                      key={user.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                      className="klassci-card bg-gray-50/50 hover:bg-white transition-all duration-300 border-l-4 border-l-[#0453cb]"
+                    >
+                      <div className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4">
+                            <input
+                              type="checkbox"
+                              checked={selectedUsers.includes(user.id)}
+                              onChange={() => handleSelectUser(user.id)}
+                              className="w-5 h-5 text-[#0453cb] border-gray-300 rounded focus:ring-[#0453cb]"
+                            />
+                            <div className="w-12 h-12 bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-xl flex items-center justify-center shadow-lg">
+                              <span className="text-white font-bold text-sm">
+                                {initials}
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="text-lg font-semibold text-gray-900">{user.name || 'Nom non défini'}</h4>
+                              <div className="flex items-center space-x-4 text-sm text-gray-600">
+                                <div className="flex items-center">
+                                  <Mail className="w-4 h-4 mr-1" />
+                                  {user.email || 'Email non défini'}
+                                </div>
+                                {user.phone && (
+                                  <div className="flex items-center">
+                                    <Phone className="w-4 h-4 mr-1" />
+                                    {user.phone}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center space-x-4">
+                            <div className="flex items-center space-x-2">
+                              <div className="w-8 h-8 bg-[#0453cb]/10 rounded-lg flex items-center justify-center">
+                                <RoleIcon className="w-4 h-4 text-[#0453cb]" />
+                              </div>
+                              <span className="text-sm font-medium text-gray-900">{getRoleLabel(user.role)}</span>
+                            </div>
+                            
+                            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                              user.status === 'active'
+                                ? 'bg-green-100 text-green-800'
+                                : 'bg-red-100 text-red-800'
+                            }`}>
+                              {user.status === 'active' ? 'Actif' : 'Inactif'}
+                            </span>
+                            
+                            <div className="flex items-center space-x-2">
+                              <KlassciButton
+                                variant="ghost"
+                                size="sm"
+                                startContent={<Eye className="w-4 h-4" />}
+                                onPress={() => {
+                                  setSelectedUser(user)
+                                  setIsViewOpen(true)
+                                }}
+                              />
+                              <KlassciButton
+                                variant="ghost"
+                                size="sm"
+                                startContent={<Edit className="w-4 h-4" />}
+                                onPress={() => {
+                                  setEditUser({...user})
+                                  setIsEditOpen(true)
+                                }}
+                              />
+                              <KlassciButton
+                                variant="danger"
+                                size="sm"
+                                startContent={<Trash2 className="w-4 h-4" />}
+                                onPress={() => {
+                                  setSelectedUser(user)
+                                  setIsDeleteOpen(true)
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {user.department && (
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <div className="flex items-center justify-between text-sm">
+                              <div>
+                                <span className="font-medium text-gray-700">Département:</span>
+                                <span className="ml-2 text-gray-900">{user.department}</span>
+                              </div>
+                              {user.last_login && (
+                                <div>
+                                  <span className="font-medium text-gray-700">Dernière connexion:</span>
+                                  <span className="ml-2 text-gray-900">{user.last_login}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )
+                })}
+              </div>
+            )}
+          </KlassciCard>
+        </motion.div>
+      </div>
+
+      {/* Modal KLASSCI - Créer Utilisateur */}
+      <KlassciModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        title="Nouvel Utilisateur KLASSCI"
+        subtitle="Créer un nouveau compte utilisateur"
+        variant="form"
+        size="lg"
+        icon={<Plus className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Annuler",
+            variant: "secondary",
+            onClick: () => setIsCreateOpen(false)
+          },
+          {
+            label: "Créer l'utilisateur",
+            variant: "primary",
+            onClick: async () => {
+              try {
+                // const response = await fetch('/api/users', {
+                //   method: 'POST',
+                //   headers: { 'Content-Type': 'application/json' },
+                //   body: JSON.stringify(newUser)
+                // })
+                // if (response.ok) {
+                //   const createdUser = await response.json()
+                //   setUsers([...users, createdUser])
+                console.log('Creating user:', newUser)
+                setNewUser({
+                  name: '',
+                  email: '',
+                  phone: '',
+                  role: 'student',
+                  department: '',
+                  password: generateDefaultPassword()
+                })
+                setIsCreateOpen(false)
+                // }
+              } catch (error) {
+                console.error('Erreur lors de la création:', error)
+              }
+            }
+          }
+        ]}
+      >
+        <div className="space-y-4">
+          <KlassciInputField
+            name="name"
+            label="Nom complet"
+            type="text"
+            placeholder="Entrez le nom complet"
+            value={newUser.name}
+            onChange={(e) => setNewUser({...newUser, name: e.target.value})}
+            startContent={<Users className="w-4 h-4" />}
+            required
+          />
+          <KlassciInputField
+            name="email"
+            label="Adresse email"
+            type="email"
+            placeholder="email@klassci.com"
+            value={newUser.email}
+            onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+            startContent={<Mail className="w-4 h-4" />}
+            required
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <KlassciInputField
+              name="phone"
+              label="Téléphone"
+              type="tel"
+              placeholder="+33 6 12 34 56 78"
+              value={newUser.phone}
+              onChange={(e) => setNewUser({...newUser, phone: e.target.value})}
+              startContent={<Phone className="w-4 h-4" />}
+            />
+            <KlassciSelectField
+              name="role"
+              label="Rôle utilisateur"
+              placeholder="Sélectionnez un rôle"
+              value={newUser.role}
+              onChange={(value) => setNewUser({...newUser, role: value})}
+              options={[
+                { key: 'student', label: 'Étudiant' },
+                { key: 'teacher', label: 'Enseignant' },
+                { key: 'admin', label: 'Administrateur' }
+              ]}
+              required
+            />
+          </div>
+          <KlassciInputField
+            name="department"
+            label="Département / Spécialité"
+            type="text"
+            placeholder="Ex: Gros Œuvre, Second Œuvre, Génie Civil..."
+            value={newUser.department}
+            onChange={(e) => setNewUser({...newUser, department: e.target.value})}
+            startContent={<BookOpen className="w-4 h-4" />}
+          />
+          <div className="space-y-2">
+            <KlassciInputField
+              name="password"
+              label="Mot de passe temporaire"
+              type="text"
+              placeholder="Mot de passe généré automatiquement"
+              value={newUser.password}
+              onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+              startContent={<Shield className="w-4 h-4" />}
+              disabled
+              description="Ce mot de passe sera communiqué à l'utilisateur pour sa première connexion"
+            />
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">Mot de passe généré : {newUser.password}</span>
+              <button
+                type="button"
+                onClick={() => setNewUser({...newUser, password: generateDefaultPassword()})}
+                className="text-primary-600 hover:text-primary-800 font-medium"
+              >
+                Régénérer
+              </button>
+            </div>
+          </div>
+        </div>
+      </KlassciModal>
+
+      {/* Modal KLASSCI - Détails Utilisateur */}
+      <KlassciModal
+        isOpen={isViewOpen}
+        onClose={() => setIsViewOpen(false)}
+        title="Détails Utilisateur KLASSCI"
+        subtitle={selectedUser ? selectedUser.name : ''}
+        variant="info"
+        size="lg"
+        icon={<Eye className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Modifier",
+            variant: "secondary",
+            onClick: () => {
+              setEditUser({...selectedUser})
+              setIsViewOpen(false)
+              setIsEditOpen(true)
+            }
+          },
+          {
+            label: "Fermer",
+            variant: "primary",
+            onClick: () => setIsViewOpen(false)
+          }
+        ]}
+      >
+        {selectedUser && (
+          <div className="space-y-6">
+            <div className="flex items-center space-x-4 p-6 bg-gradient-to-r from-[#0453cb]/10 to-[#1b64d4]/10 rounded-xl">
+              <div className="w-16 h-16 bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-xl flex items-center justify-center shadow-lg">
+                <span className="text-white font-bold text-lg">
+                  {selectedUser.name ? selectedUser.name.split(' ').map(n => n[0]).join('').substring(0, 2) : '??'}
                 </span>
               </div>
-              
-              {selectedUsers.length > 0 && (
-                <div className="flex items-center space-x-2">
-                  <button className="flex items-center space-x-2 bg-green-50 text-green-700 px-4 py-2 rounded-xl hover:bg-green-100 transition-all duration-300">
-                    <UserCheck className="w-4 h-4" />
-                    <span>Activer</span>
-                  </button>
-                  <button className="flex items-center space-x-2 bg-red-50 text-red-700 px-4 py-2 rounded-xl hover:bg-red-100 transition-all duration-300">
-                    <UserX className="w-4 h-4" />
-                    <span>Désactiver</span>
-                  </button>
+              <div>
+                <h3 className="text-xl font-black text-gray-900">{selectedUser.name || 'Nom non défini'}</h3>
+                <p className="text-[#0453cb] font-semibold">{getRoleLabel(selectedUser.role)}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Email</label>
+                <p className="text-gray-900 font-medium">{selectedUser.email || 'Email non défini'}</p>
+              </div>
+              {selectedUser.phone && (
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Téléphone</label>
+                  <p className="text-gray-900 font-medium">{selectedUser.phone}</p>
+                </div>
+              )}
+              {selectedUser.department && (
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Département</label>
+                  <p className="text-gray-900 font-medium">{selectedUser.department}</p>
+                </div>
+              )}
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Statut</label>
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${
+                  selectedUser.status === 'active'
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-red-100 text-red-800'
+                }`}>
+                  {selectedUser.status === 'active' ? 'Actif' : 'Inactif'}
+                </span>
+              </div>
+              {selectedUser.created_at && (
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Inscription</label>
+                  <p className="text-gray-900 font-medium">{selectedUser.created_at}</p>
+                </div>
+              )}
+              {selectedUser.last_login && (
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Dernière connexion</label>
+                  <p className="text-gray-900 font-medium">{selectedUser.last_login}</p>
                 </div>
               )}
             </div>
           </div>
+        )}
+      </KlassciModal>
 
-          {/* Table Content */}
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Utilisateur</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Contact</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Rôle</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Statut</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Dernière connexion</th>
-                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredUsers.map((user) => {
-                  const RoleIcon = getRoleIcon(user.role)
-                  return (
-                    <motion.tr
-                      key={user.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                      className="hover:bg-gray-50 transition-colors duration-200"
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center space-x-4">
-                          <input
-                            type="checkbox"
-                            checked={selectedUsers.includes(user.id)}
-                            onChange={() => handleSelectUser(user.id)}
-                            className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                          />
-                          <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <span className="text-white font-bold text-sm">
-                              {user.firstName[0]}{user.lastName[0]}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="font-semibold text-gray-900">{user.firstName} {user.lastName}</p>
-                            <p className="text-sm text-gray-600">{user.department}</p>
-                          </div>
-                        </div>
-                      </td>
-                      
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div>
-                          <p className="text-sm font-medium text-gray-900 flex items-center">
-                            <Mail className="w-4 h-4 mr-2 text-gray-400" />
-                            {user.email}
-                          </p>
-                          <p className="text-sm text-gray-600 flex items-center mt-1">
-                            <Phone className="w-4 h-4 mr-2 text-gray-400" />
-                            {user.phone}
-                          </p>
-                        </div>
-                      </td>
-                      
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                            <RoleIcon className="w-4 h-4 text-green-600" />
-                          </div>
-                          <span className="text-sm font-medium text-gray-900">{getRoleLabel(user.role)}</span>
-                        </div>
-                      </td>
-                      
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                          user.status === 'active'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}>
-                          {user.status === 'active' ? 'Actif' : 'Inactif'}
-                        </span>
-                      </td>
-                      
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {user.lastLogin}
-                      </td>
-                      
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant="light"
-                            onPress={() => {
-                              setSelectedUser(user)
-                              onViewOpen()
-                            }}
-                            className="text-gray-400 hover:text-green-600 hover:bg-green-50"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant="light"
-                            onPress={() => {
-                              setEditUser({...user})
-                              onEditOpen()
-                            }}
-                            className="text-gray-400 hover:text-green-600 hover:bg-green-50"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant="light"
-                            onPress={() => {
-                              setSelectedUser(user)
-                              onDeleteOpen()
-                            }}
-                            className="text-gray-400 hover:text-red-600 hover:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  )
-                })}
-              </tbody>
-            </table>
+      {/* Modal KLASSCI - Modifier Utilisateur */}
+      <KlassciModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        title="Modifier Utilisateur KLASSCI"
+        subtitle={editUser ? editUser.name : ''}
+        variant="form"
+        size="lg"
+        icon={<Edit className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Annuler",
+            variant: "secondary",
+            onClick: () => setIsEditOpen(false)
+          },
+          {
+            label: "Sauvegarder les modifications",
+            variant: "primary",
+            onClick: async () => {
+              try {
+                // const response = await fetch(`/api/users/${editUser.id}`, {
+                //   method: 'PUT',
+                //   headers: { 'Content-Type': 'application/json' },
+                //   body: JSON.stringify(editUser)
+                // })
+                // if (response.ok) {
+                //   const updatedUser = await response.json()
+                //   setUsers(users.map(u => u.id === editUser.id ? updatedUser : u))
+                console.log('Updating user:', editUser)
+                setIsEditOpen(false)
+                // }
+              } catch (error) {
+                console.error('Erreur lors de la mise à jour:', error)
+              }
+            }
+          }
+        ]}
+      >
+        {editUser && (
+          <div className="space-y-4">
+            <KlassciInputField
+              name="name"
+              label="Nom complet"
+              type="text"
+              placeholder="Entrez le nom complet"
+              value={editUser.name || ''}
+              onChange={(e) => setEditUser({...editUser, name: e.target.value})}
+              startContent={<Users className="w-4 h-4" />}
+              required
+            />
+            <KlassciInputField
+              name="email"
+              label="Adresse email"
+              type="email"
+              placeholder="email@klassci.com"
+              value={editUser.email || ''}
+              onChange={(e) => setEditUser({...editUser, email: e.target.value})}
+              startContent={<Mail className="w-4 h-4" />}
+              required
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <KlassciInputField
+                name="phone"
+                label="Téléphone"
+                type="tel"
+                placeholder="+33 6 12 34 56 78"
+                value={editUser.phone || ''}
+                onChange={(e) => setEditUser({...editUser, phone: e.target.value})}
+                startContent={<Phone className="w-4 h-4" />}
+              />
+              <KlassciSelectField
+                name="role"
+                label="Rôle utilisateur"
+                placeholder="Sélectionnez un rôle"
+                value={editUser.role}
+                onChange={(value) => setEditUser({...editUser, role: value})}
+                options={[
+                  { key: 'student', label: 'Étudiant' },
+                  { key: 'teacher', label: 'Enseignant' },
+                  { key: 'admin', label: 'Administrateur' }
+                ]}
+                required
+              />
+            </div>
+            <KlassciInputField
+              name="department"
+              label="Département / Spécialité"
+              type="text"
+              placeholder="Ex: Gros Œuvre, Second Œuvre, Génie Civil..."
+              value={editUser.department || ''}
+              onChange={(e) => setEditUser({...editUser, department: e.target.value})}
+              startContent={<BookOpen className="w-4 h-4" />}
+            />
           </div>
+        )}
+      </KlassciModal>
 
-          {/* Pagination */}
-          <div className="px-6 py-4 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-700">
-                Affichage de <span className="font-semibold">1</span> à <span className="font-semibold">{filteredUsers.length}</span> sur <span className="font-semibold">{users.length}</span> résultats
+      {/* Modal KLASSCI - Supprimer Utilisateur */}
+      <KlassciModal
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        title="Confirmer la Suppression"
+        subtitle={selectedUser ? `Supprimer ${selectedUser.name}` : ''}
+        variant="warning"
+        size="md"
+        icon={<Trash2 className="w-5 h-5" />}
+        actions={[
+          {
+            label: "Annuler",
+            variant: "secondary",
+            onClick: () => setIsDeleteOpen(false)
+          },
+          {
+            label: "Supprimer définitivement",
+            variant: "danger",
+            onClick: async () => {
+              try {
+                // const response = await fetch(`/api/users/${selectedUser.id}`, {
+                //   method: 'DELETE'
+                // })
+                // if (response.ok) {
+                //   setUsers(users.filter(u => u.id !== selectedUser.id))
+                console.log('Deleting user:', selectedUser)
+                setIsDeleteOpen(false)
+                // }
+              } catch (error) {
+                console.error('Erreur lors de la suppression:', error)
+              }
+            }
+          }
+        ]}
+      >
+        {selectedUser && (
+          <div className="text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-8 h-8 text-red-600" />
+            </div>
+            <h3 className="text-lg font-black text-gray-900 mb-2">
+              Supprimer cet utilisateur ?
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Êtes-vous sûr de vouloir supprimer <strong className="text-gray-900">{selectedUser.name}</strong> ?
+              Cette action est <strong className="text-red-600">irréversible</strong> et supprimera toutes les données associées.
+            </p>
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mt-4">
+              <p className="text-sm text-red-700 font-medium">
+                ⚠️ Attention: Toutes les données utilisateur, cours et activités seront définitivement perdus.
               </p>
-              <div className="flex items-center space-x-2">
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300">
-                  Précédent
-                </button>
-                <button className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-300">
-                  1
-                </button>
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300">
-                  Suivant
-                </button>
-              </div>
             </div>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Modal for creating new user */}
-      <Modal 
-        isOpen={isOpen} 
-        onOpenChange={onOpenChange}
-        placement="top-center"
-        size="2xl"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Créer un nouvel utilisateur
-              </ModalHeader>
-              <ModalBody>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Input
-                    autoFocus
-                    label="Prénom"
-                    placeholder="Entrez le prénom"
-                    variant="bordered"
-                    value={newUser.firstName}
-                    onChange={(e) => setNewUser({...newUser, firstName: e.target.value})}
-                  />
-                  <Input
-                    label="Nom"
-                    placeholder="Entrez le nom"
-                    variant="bordered"
-                    value={newUser.lastName}
-                    onChange={(e) => setNewUser({...newUser, lastName: e.target.value})}
-                  />
-                  <Input
-                    label="Email"
-                    placeholder="email@exemple.com"
-                    type="email"
-                    variant="bordered"
-                    value={newUser.email}
-                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                    className="md:col-span-2"
-                  />
-                  <Input
-                    label="Téléphone"
-                    placeholder="+33 6 12 34 56 78"
-                    type="tel"
-                    variant="bordered"
-                    value={newUser.phone}
-                    onChange={(e) => setNewUser({...newUser, phone: e.target.value})}
-                  />
-                  <Select
-                    label="Rôle"
-                    placeholder="Sélectionnez un rôle"
-                    variant="bordered"
-                    selectedKeys={[newUser.role]}
-                    onSelectionChange={(keys) => {
-                      const selectedKey = Array.from(keys)[0] as string
-                      setNewUser({...newUser, role: selectedKey})
-                    }}
-                  >
-                    <SelectItem key="student" value="student">
-                      <div className="flex items-center gap-2">
-                        <GraduationCap className="w-4 h-4" />
-                        Étudiant
-                      </div>
-                    </SelectItem>
-                    <SelectItem key="teacher" value="teacher">
-                      <div className="flex items-center gap-2">
-                        <BookOpen className="w-4 h-4" />
-                        Enseignant
-                      </div>
-                    </SelectItem>
-                    <SelectItem key="admin" value="admin">
-                      <div className="flex items-center gap-2">
-                        <Shield className="w-4 h-4" />
-                        Administrateur
-                      </div>
-                    </SelectItem>
-                  </Select>
-                  <Input
-                    label="Département"
-                    placeholder="Ex: Gros Œuvre, Second Œuvre..."
-                    variant="bordered"
-                    value={newUser.department}
-                    onChange={(e) => setNewUser({...newUser, department: e.target.value})}
-                    className="md:col-span-2"
-                  />
-                </div>
-              </ModalBody>
-              <ModalFooter>
-                <Button 
-                  color="danger" 
-                  variant="flat" 
-                  onPress={onClose}
-                >
-                  Annuler
-                </Button>
-                <Button 
-                  color="primary" 
-                  onPress={() => {
-                    // Here you would typically save the user
-                    console.log('Creating user:', newUser)
-                    // Reset form
-                    setNewUser({
-                      firstName: '',
-                      lastName: '',
-                      email: '',
-                      phone: '',
-                      role: 'student',
-                      department: ''
-                    })
-                    onClose()
-                  }}
-                  className="bg-green-600 text-white"
-                >
-                  Créer
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-
-      {/* Modal for viewing user details */}
-      <Modal 
-        isOpen={isViewOpen} 
-        onOpenChange={onViewOpenChange}
-        placement="top-center"
-        size="2xl"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Détails de l'utilisateur
-              </ModalHeader>
-              <ModalBody>
-                {selectedUser && (
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-xl">
-                      <div className="w-16 h-16 bg-green-600 rounded-xl flex items-center justify-center shadow-lg">
-                        <span className="text-white font-bold text-lg">
-                          {selectedUser.firstName[0]}{selectedUser.lastName[0]}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-gray-900">{selectedUser.firstName} {selectedUser.lastName}</h3>
-                        <p className="text-gray-600">{getRoleLabel(selectedUser.role)}</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Email</label>
-                        <p className="text-gray-900">{selectedUser.email}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Téléphone</label>
-                        <p className="text-gray-900">{selectedUser.phone}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Département</label>
-                        <p className="text-gray-900">{selectedUser.department}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Statut</label>
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                          selectedUser.status === 'active'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}>
-                          {selectedUser.status === 'active' ? 'Actif' : 'Inactif'}
-                        </span>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Date d'inscription</label>
-                        <p className="text-gray-900">{selectedUser.joinDate}</p>
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium text-gray-700">Dernière connexion</label>
-                        <p className="text-gray-900">{selectedUser.lastLogin}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </ModalBody>
-              <ModalFooter>
-                <Button 
-                  color="primary" 
-                  onPress={onClose}
-                  className="bg-green-600 text-white"
-                >
-                  Fermer
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-
-      {/* Modal for editing user */}
-      <Modal 
-        isOpen={isEditOpen} 
-        onOpenChange={onEditOpenChange}
-        placement="top-center"
-        size="2xl"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Modifier l'utilisateur
-              </ModalHeader>
-              <ModalBody>
-                {editUser && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                      label="Prénom"
-                      placeholder="Entrez le prénom"
-                      variant="bordered"
-                      value={editUser.firstName}
-                      onChange={(e) => setEditUser({...editUser, firstName: e.target.value})}
-                    />
-                    <Input
-                      label="Nom"
-                      placeholder="Entrez le nom"
-                      variant="bordered"
-                      value={editUser.lastName}
-                      onChange={(e) => setEditUser({...editUser, lastName: e.target.value})}
-                    />
-                    <Input
-                      label="Email"
-                      placeholder="email@exemple.com"
-                      type="email"
-                      variant="bordered"
-                      value={editUser.email}
-                      onChange={(e) => setEditUser({...editUser, email: e.target.value})}
-                      className="md:col-span-2"
-                    />
-                    <Input
-                      label="Téléphone"
-                      placeholder="+33 6 12 34 56 78"
-                      type="tel"
-                      variant="bordered"
-                      value={editUser.phone}
-                      onChange={(e) => setEditUser({...editUser, phone: e.target.value})}
-                    />
-                    <Select
-                      label="Rôle"
-                      placeholder="Sélectionnez un rôle"
-                      variant="bordered"
-                      selectedKeys={[editUser.role]}
-                      onSelectionChange={(keys) => {
-                        const selectedKey = Array.from(keys)[0] as string
-                        setEditUser({...editUser, role: selectedKey})
-                      }}
-                    >
-                      <SelectItem key="student" value="student">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="w-4 h-4" />
-                          Étudiant
-                        </div>
-                      </SelectItem>
-                      <SelectItem key="teacher" value="teacher">
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4" />
-                          Enseignant
-                        </div>
-                      </SelectItem>
-                      <SelectItem key="admin" value="admin">
-                        <div className="flex items-center gap-2">
-                          <Shield className="w-4 h-4" />
-                          Administrateur
-                        </div>
-                      </SelectItem>
-                    </Select>
-                    <Input
-                      label="Département"
-                      placeholder="Ex: Gros Œuvre, Second Œuvre..."
-                      variant="bordered"
-                      value={editUser.department}
-                      onChange={(e) => setEditUser({...editUser, department: e.target.value})}
-                      className="md:col-span-2"
-                    />
-                  </div>
-                )}
-              </ModalBody>
-              <ModalFooter>
-                <Button 
-                  color="danger" 
-                  variant="flat" 
-                  onPress={onClose}
-                >
-                  Annuler
-                </Button>
-                <Button 
-                  color="primary" 
-                  onPress={() => {
-                    // Here you would typically update the user
-                    console.log('Updating user:', editUser)
-                    onClose()
-                  }}
-                  className="bg-green-600 text-white"
-                >
-                  Sauvegarder
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-
-      {/* Modal for deleting user */}
-      <Modal 
-        isOpen={isDeleteOpen} 
-        onOpenChange={onDeleteOpenChange}
-        placement="top-center"
-        size="md"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Confirmer la suppression
-              </ModalHeader>
-              <ModalBody>
-                {selectedUser && (
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Trash2 className="w-8 h-8 text-red-600" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      Supprimer l'utilisateur ?
-                    </h3>
-                    <p className="text-gray-600 mb-4">
-                      Êtes-vous sûr de vouloir supprimer <strong>{selectedUser.firstName} {selectedUser.lastName}</strong> ?
-                      Cette action est irréversible.
-                    </p>
-                  </div>
-                )}
-              </ModalBody>
-              <ModalFooter>
-                <Button 
-                  color="default" 
-                  variant="flat" 
-                  onPress={onClose}
-                >
-                  Annuler
-                </Button>
-                <Button 
-                  color="danger" 
-                  onPress={() => {
-                    // Here you would typically delete the user
-                    console.log('Deleting user:', selectedUser)
-                    onClose()
-                  }}
-                >
-                  Supprimer
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
+        )}
+      </KlassciModal>
     </div>
   )
 }

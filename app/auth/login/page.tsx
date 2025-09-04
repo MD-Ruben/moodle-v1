@@ -4,47 +4,75 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, LogIn, ArrowLeft, User, UserCheck, Shield, Sparkles, Lock, Mail, GraduationCap, BookOpen, Users } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState('student')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [showAdminHint, setShowAdminHint] = useState(true)
+  const router = useRouter()
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError('')
     
-    // Simulate login
-    setTimeout(() => {
-      setIsLoading(false)
-      // Mock redirect based on role
-      if (role === 'student') {
-        window.location.href = '/dashboard/student'
-      } else if (role === 'teacher') {
-        window.location.href = '/dashboard/teacher'
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        // Stocker les infos utilisateur dans localStorage
+        localStorage.setItem('user', JSON.stringify({
+          id: data.user.id,
+          email: data.user.email,
+          name: data.user.name,
+          role: data.user.role
+        }))
+        
+        // Rediriger vers le bon dashboard selon le rôle
+        if (data.user.role === 'admin') {
+          router.push('/dashboard/admin')
+        } else if (data.user.role === 'teacher') {
+          router.push('/dashboard/teacher')
+        } else if (data.user.role === 'student') {
+          router.push('/dashboard/student')
+        }
       } else {
-        window.location.href = '/dashboard/admin'
+        setError(data.error || 'Erreur de connexion')
       }
-    }, 1500)
+    } catch (error) {
+      console.error('Erreur de connexion:', error)
+      setError('Erreur de connexion au serveur')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const roleOptions = [
-    { value: 'student', label: 'Étudiant', icon: User, color: 'from-emerald-500 to-teal-500' },
-    { value: 'teacher', label: 'Enseignant', icon: UserCheck, color: 'from-emerald-600 to-teal-600' },
-    { value: 'admin', label: 'Administrateur', icon: Shield, color: 'from-emerald-500 to-teal-600' }
-  ]
+  const quickAdminLogin = () => {
+    setEmail('admin@klassci.com')
+    setPassword('admin123')
+    setError('')
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900 to-teal-900 relative overflow-hidden">
+    <div className="klassci-dashboard min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
       {/* Advanced Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-emerald-600/20 via-teal-600/20 to-emerald-600/20"></div>
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-emerald-400/30 to-teal-600/30 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-br from-teal-400/30 to-emerald-600/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full blur-2xl animate-float"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-600/20 via-indigo-600/20 to-blue-600/20"></div>
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-blue-400/30 to-indigo-600/30 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-br from-indigo-400/30 to-blue-600/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 rounded-full blur-2xl animate-pulse"></div>
       </div>
 
       {/* Animated Grid Background */}
@@ -56,9 +84,9 @@ export default function LoginPage() {
         {/* Left Side - Welcome Section */}
         <div className="hidden lg:flex lg:w-1/2 relative">
           {/* Background decorative elements */}
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-emerald-500/10"></div>
-          <div className="absolute top-20 left-20 w-32 h-32 bg-gradient-to-br from-emerald-400/20 to-teal-400/20 rounded-full blur-xl"></div>
-          <div className="absolute bottom-20 right-20 w-40 h-40 bg-gradient-to-br from-teal-400/20 to-emerald-400/20 rounded-full blur-xl"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-blue-500/10"></div>
+          <div className="absolute top-20 left-20 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-indigo-400/20 rounded-full blur-xl"></div>
+          <div className="absolute bottom-20 right-20 w-40 h-40 bg-gradient-to-br from-indigo-400/20 to-blue-400/20 rounded-full blur-xl"></div>
           
           <div className="relative z-10 flex flex-col justify-center items-center p-16 text-white w-full">
             <motion.div
@@ -75,14 +103,10 @@ export default function LoginPage() {
                 className="mb-12"
               >
                 <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-teal-400/20 rounded-full blur-xl scale-150"></div>
-                  <Image
-                    src="/logo.png"
-                    alt="ES BTP Logo"
-                    width={140}
-                    height={140}
-                    className="relative mx-auto drop-shadow-2xl filter brightness-110"
-                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-full blur-xl scale-150"></div>
+                  <div className="w-28 h-28 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto relative">
+                    <Sparkles className="w-12 h-12 text-white" />
+                  </div>
                 </div>
               </motion.div>
               
@@ -92,88 +116,43 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.4 }}
               >
-                <h1 className="text-6xl font-black mb-4 bg-gradient-to-r from-emerald-200 via-teal-100 to-emerald-200 bg-clip-text text-transparent leading-tight">
-                  ES BTP
+                <h1 className="text-6xl font-black mb-4 bg-gradient-to-r from-blue-200 via-indigo-100 to-blue-200 bg-clip-text text-transparent leading-tight">
+                  KLASSCI
                 </h1>
-                <h2 className="text-2xl font-bold mb-6 text-emerald-100 tracking-wide">
-                  École Spéciale du Bâtiment
+                <h2 className="text-2xl font-bold mb-6 text-blue-100 tracking-wide">
+                  Plateforme Moodle BTP
                 </h2>
-                <div className="w-24 h-1 bg-gradient-to-r from-emerald-400 to-teal-400 mx-auto mb-8 rounded-full"></div>
+                <p className="text-lg text-blue-200 leading-relaxed opacity-90">
+                  Formation moderne et interactive pour les métiers du bâtiment et des travaux publics
+                </p>
               </motion.div>
               
-              {/* Enhanced Description */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
+              {/* Enhanced Feature Cards */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.6 }}
-                className="text-xl text-emerald-100 leading-relaxed mb-12 font-light"
+                className="grid grid-cols-3 gap-6 mt-12"
               >
-                Transformez votre avenir professionnel avec la plateforme d'apprentissage 
-                la plus avancée dédiée aux métiers du BTP
-              </motion.p>
-              
-              {/* Enhanced Features with 2x2 grid design */}
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { text: "Formations certifiantes", icon: GraduationCap, gradient: "from-emerald-500 to-teal-500" },
-                  { text: "Cours interactifs", icon: BookOpen, gradient: "from-teal-500 to-cyan-500" },
-                  { text: "Experts actifs", icon: Users, gradient: "from-emerald-600 to-green-500" },
-                  { text: "Plateforme moderne", icon: Sparkles, gradient: "from-teal-600 to-emerald-600" }
-                ].map((feature, index) => (
-                  <motion.div
-                    key={feature.text}
-                    initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.6, delay: 0.8 + index * 0.1 }}
-                    whileHover={{ y: -3, scale: 1.05 }}
-                    className="group relative"
-                  >
-                    {/* Glow effect */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/30 to-teal-500/30 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500"></div>
-                    
-                    {/* Main card */}
-                    <div className="relative bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/25 hover:border-white/40 transition-all duration-300 shadow-lg hover:shadow-xl">
-                      <div className="text-center space-y-3">
-                        {/* Icon with enhanced styling */}
-                        <div className="flex justify-center">
-                          <div className={`w-12 h-12 bg-gradient-to-br ${feature.gradient} rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 relative`}>
-                            <div className="absolute inset-0 bg-white/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                            <feature.icon className="w-6 h-6 text-white relative z-10" />
-                          </div>
-                        </div>
-                        
-                        {/* Text content */}
-                        <div>
-                          <h3 className="text-white font-semibold text-sm leading-tight group-hover:text-emerald-100 transition-colors duration-300">
-                            {feature.text}
-                          </h3>
-                          
-                          {/* Decorative line */}
-                          <div className="mt-2 mx-auto h-0.5 w-8 bg-gradient-to-r from-emerald-400/50 to-teal-400/50 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
-                        </div>
-                      </div>
-                      
-                      {/* Subtle background pattern */}
-                      <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/5 to-transparent rounded-bl-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-              
-              {/* Stats or additional info */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.2 }}
-                className="mt-12 grid grid-cols-2 gap-6"
-              >
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-emerald-300 mb-1">500+</div>
-                  <div className="text-sm text-teal-200">Étudiants</div>
+                <div className="text-center group">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <BookOpen className="w-8 h-8 text-blue-300" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-blue-200">Cours Interactifs</h3>
                 </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-teal-300 mb-1">50+</div>
-                  <div className="text-sm text-emerald-200">Cours</div>
+                
+                <div className="text-center group">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <Users className="w-8 h-8 text-blue-300" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-blue-200">Collaboration</h3>
+                </div>
+                
+                <div className="text-center group">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <GraduationCap className="w-8 h-8 text-blue-300" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-blue-200">Certification</h3>
                 </div>
               </motion.div>
             </motion.div>
@@ -181,173 +160,179 @@ export default function LoginPage() {
         </div>
 
         {/* Right Side - Login Form */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-12">
-          <div className="w-full max-w-md">
-            {/* Back button */}
-            <Link href="/" className="inline-flex items-center text-white/80 hover:text-white mb-8 transition-colors lg:hidden">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Retour à l'accueil
-            </Link>
-
-            {/* Mobile Logo */}
-            <div className="lg:hidden text-center mb-8">
-              <Image
-                src="/logo.png"
-                alt="ES BTP Logo"
-                width={80}
-                height={80}
-                className="mx-auto mb-4"
-              />
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl"
-            >
-              {/* Header */}
-              <div className="text-center mb-8">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                  className="inline-flex items-center space-x-2 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-300/30 px-4 py-2 rounded-full mb-6"
-                >
-                  <Lock className="w-4 h-4 text-emerald-300" />
-                  <span className="text-emerald-100 font-medium text-sm">Connexion sécurisée</span>
-                </motion.div>
-                
-                <h1 className="text-3xl font-bold text-white mb-2">Bon retour !</h1>
-                <p className="text-emerald-200">Connectez-vous pour accéder à vos cours</p>
+        <div className="w-full lg:w-1/2 flex items-center justify-center p-8 relative">
+          <div className="absolute inset-0 bg-white/5 backdrop-blur-3xl"></div>
+          
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="relative z-10 w-full max-w-md"
+          >
+            {/* Glassmorphism Card */}
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl p-8 shadow-2xl">
+              {/* Mobile Logo */}
+              <div className="lg:hidden text-center mb-8">
+                <div className="w-20 h-20 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Sparkles className="w-10 h-10 text-white" />
+                </div>
+                <h1 className="text-3xl font-bold text-white">KLASSCI</h1>
+                <p className="text-blue-200 text-sm">Plateforme Moodle BTP</p>
               </div>
 
-              <form onSubmit={handleLogin} className="space-y-6">
-                {/* Role Selection */}
-                <div>
-                  <label className="block text-sm font-semibold text-white/90 mb-4">Choisissez votre profil</label>
-                  <div className="grid grid-cols-1 gap-3">
-                    {roleOptions.map((option) => (
-                      <motion.div
-                        key={option.value}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="transform transition-all duration-300"
-                      >
-                        <input
-                          type="radio"
-                          id={option.value}
-                          name="role"
-                          value={option.value}
-                          checked={role === option.value}
-                          onChange={(e) => setRole(e.target.value)}
-                          className="hidden"
-                        />
-                        <label
-                          htmlFor={option.value}
-                          className={`flex items-center p-4 rounded-2xl border-2 cursor-pointer transition-all duration-300 backdrop-blur-sm ${
-                            role === option.value
-                              ? 'border-emerald-400/50 bg-emerald-500/20 shadow-lg shadow-emerald-500/25'
-                              : 'border-white/20 bg-white/5 hover:border-white/30 hover:bg-white/10'
-                          }`}
-                        >
-                          <div className={`w-12 h-12 bg-gradient-to-r ${option.color} rounded-xl flex items-center justify-center mr-4 shadow-lg`}>
-                            <option.icon className="w-6 h-6 text-white" />
-                          </div>
-                          <span className="font-semibold text-white">{option.label}</span>
-                        </label>
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-white mb-2">Connexion</h2>
+                <p className="text-blue-200">Accédez à votre espace de formation</p>
+              </div>
 
-                {/* Email */}
-                <div>
-                  <label htmlFor="email" className="block text-sm font-semibold text-white/90 mb-3">
-                    <Mail className="w-4 h-4 inline mr-2" />
-                    Adresse email
+              {/* Aide pour l'admin */}
+              {showAdminHint && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 bg-blue-500/10 rounded-2xl border border-blue-400/20"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-blue-200">Compte Administrateur</h3>
+                    <button
+                      onClick={() => setShowAdminHint(false)}
+                      className="text-blue-300 hover:text-white text-xs"
+                    >
+                      Masquer
+                    </button>
+                  </div>
+                  <button
+                    onClick={quickAdminLogin}
+                    className="flex items-center space-x-3 p-3 bg-white/5 rounded-lg hover:bg-white/10 transition-colors text-left w-full"
+                  >
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                      <Shield className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-white text-sm font-medium">Administrateur KLASSCI</p>
+                      <p className="text-blue-200 text-xs">admin@klassci.com</p>
+                      <p className="text-blue-300 text-xs mt-1">Cliquez pour remplir automatiquement</p>
+                    </div>
+                  </button>
+                </motion.div>
+              )}
+
+              <form onSubmit={handleLogin} className="space-y-6">
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="p-3 bg-red-500/20 border border-red-400/30 rounded-xl text-red-200 text-sm"
+                  >
+                    {error}
+                  </motion.div>
+                )}
+
+                {/* Email Field */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
+                  <label className="block text-blue-200 text-sm font-medium mb-2">
+                    Email
                   </label>
                   <div className="relative">
                     <input
                       type="email"
-                      id="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-6 py-4 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm text-white placeholder-white/60 focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/15"
-                      placeholder="votre.email@esbtp.fr"
+                      className="w-full px-4 py-3 pl-12 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent backdrop-blur-sm transition-all duration-300"
+                      placeholder="votre@email.com"
                       required
                     />
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 pointer-events-none"></div>
+                    <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-300" />
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Password */}
-                <div>
-                  <label htmlFor="password" className="block text-sm font-semibold text-white/90 mb-3">
-                    <Lock className="w-4 h-4 inline mr-2" />
+                {/* Password Field */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <label className="block text-blue-200 text-sm font-medium mb-2">
                     Mot de passe
                   </label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
-                      id="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full px-6 py-4 pr-14 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm text-white placeholder-white/60 focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all duration-300 hover:bg-white/15"
+                      className="w-full px-4 py-3 pl-12 pr-12 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent backdrop-blur-sm transition-all duration-300"
                       placeholder="••••••••"
                       required
                     />
+                    <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-300" />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 transform -translate-y-1/2 text-white/60 hover:text-white transition-colors"
+                      className="absolute right-4 top-1/2 transform -translate-y-1/2 text-blue-300 hover:text-white transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 pointer-events-none"></div>
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Forgot Password */}
-                <div className="text-right">
-                  <Link href="/auth/reset-password" className="text-emerald-300 hover:text-teal-200 text-sm font-medium transition-colors">
-                    Mot de passe oublié ?
-                  </Link>
-                </div>
-
-                {/* Submit Button */}
+                {/* Login Button */}
                 <motion.button
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
                   type="submit"
                   disabled={isLoading}
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 flex items-center justify-center disabled:opacity-50 border border-emerald-400/30"
+                  className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98]"
                 >
                   {isLoading ? (
-                    <div className="flex items-center">
-                      <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
-                      Connexion en cours...
+                    <div className="flex items-center justify-center space-x-2">
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      <span>Connexion...</span>
                     </div>
                   ) : (
-                    <>
-                      <LogIn className="w-5 h-5 mr-2" />
-                      Se connecter
-                    </>
+                    <div className="flex items-center justify-center space-x-2">
+                      <LogIn className="w-5 h-5" />
+                      <span>Se connecter</span>
+                    </div>
                   )}
                 </motion.button>
               </form>
 
-              {/* Register Link */}
-              <div className="text-center mt-8 pt-6 border-t border-white/20">
-                <p className="text-white/80">
-                  Pas encore de compte ?{' '}
-                  <Link href="/auth/register" className="text-emerald-300 hover:text-teal-200 font-semibold transition-colors">
-                    S'inscrire gratuitement
+              {/* Links */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4 }}
+                className="mt-6 text-center"
+              >
+                <div className="text-center text-sm">
+                  <Link href="/auth/reset-password" className="text-blue-300 hover:text-white transition-colors">
+                    Mot de passe oublié ?
                   </Link>
-                </p>
-              </div>
-            </motion.div>
-          </div>
+                </div>
+              </motion.div>
+
+              {/* Back to Home */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="mt-8 text-center"
+              >
+                <Link 
+                  href="/"
+                  className="inline-flex items-center text-blue-300 hover:text-white transition-colors text-sm"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Retour à l'accueil
+                </Link>
+              </motion.div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </div>

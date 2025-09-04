@@ -1,0 +1,23 @@
+# Configuration Supabase minimale pour démarrage rapide
+services:
+  # PostgreSQL Database seulement
+  db:
+    image: postgres:15
+    healthcheck:
+      test: pg_isready -U postgres -h localhost
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    ports:
+      - ${POSTGRES_PORT:-54333}:5432
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: postgres
+    volumes:
+      - ./supabase-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
