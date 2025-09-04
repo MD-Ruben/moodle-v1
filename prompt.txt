@@ -16,3 +16,9 @@ Prends l'habitude de mettre des logs pour mieux diagnostiquer les problèmes
 JE veux rendre l'application fonctionnel donc pas de mock pas de mock pas de mock pas de mockpas de mock pas de mock pas de moc, tout doit venir de la base de données pour tester peu à peu l'application et que tout fonctionne, les api, les status s'il y a des données ou pas l'affichage de ces données récupérés les boutons d'action pour CREATE, UPDATE, READ, DELETE
 
 Pour les design n"oublie pas c'est le liquidglass, tu peux faire des recherches sur internet pour encore mieux améliorer le liquidglass effect et trouver de bonnes pratiques
+
+Tu finis tu fais les commits aussi pour un bon suivi des changes
+
+ICI le build et le dev prenne du temps donc les timeout à 2M c'est insuffisant 10m is enough
+
+Sache que pour le moment on teste l'application sur une db postgresql avant de la deplacer dans supabase donc je ne veux pas de données temporaires dnas le code, des mock data je n'en veux pas tout doit être fonctionnel et relier à la base de données

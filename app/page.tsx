@@ -25,7 +25,9 @@ import {
   Shield,
   Lightbulb,
   Menu,
-  X
+  X,
+  Phone,
+  Mail
 } from 'lucide-react'
 
 export default function HomePage() {

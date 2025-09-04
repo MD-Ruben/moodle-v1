@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from 'next/font/google';
 import "./globals.css";
 import { Providers } from "./providers";
 import { Toaster } from "react-hot-toast";
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
+// Logs de diagnostic pour troubleshooting fonts
+console.log('[KLASSCI] Layout loading - Font system: CSS native fallback (Turbopack compatible)');
 
 export const metadata: Metadata = {
   title: "KLASSCI Moodle - Plateforme d'Apprentissage Moderne",
@@ -32,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={`${poppins.variable} font-sans antialiased`}>
+      <body className="font-poppins font-sans antialiased">
         <Providers>
           {children}
           <Toaster
