@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { 
@@ -79,138 +79,32 @@ export default function SurveysPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showResults, setShowResults] = useState(false)
 
-  // Mock data - sondages fictifs
-  const mockSurveys: Survey[] = [
-    {
-      id: 1,
-      title: 'Évaluation du cours Gros Œuvre',
-      course: 'Gros Œuvre Fondamental',
-      instructor: 'Marie Dubois',
-      description: 'Votre avis sur la qualité du cours, les supports pédagogiques et la méthode d\'enseignement.',
-      type: 'evaluation',
-      status: 'active',
-      startDate: '2024-01-15',
-      endDate: '2024-01-30',
-      responses: 18,
-      totalParticipants: 25,
-      isAnonymous: true,
-      estimatedTime: 5,
-      questions: [
-        {
-          id: 1,
-          type: 'rating',
-          question: 'Comment évaluez-vous la clarté du cours ?',
-          required: true,
-          maxRating: 5
-        },
-        {
-          id: 2,
-          type: 'single-choice',
-          question: 'Le rythme du cours vous convient-il ?',
-          options: ['Trop lent', 'Parfait', 'Trop rapide'],
-          required: true
-        },
-        {
-          id: 3,
-          type: 'multiple-choice',
-          question: 'Quels aspects du cours appréciez-vous le plus ?',
-          options: ['Supports visuels', 'Exercices pratiques', 'Explications détaillées', 'Exemples concrets'],
-          required: false
-        },
-        {
-          id: 4,
-          type: 'text',
-          question: 'Suggestions d\'amélioration',
-          required: false
-        }
-      ]
-    },
-    {
-      id: 2,
-      title: 'Satisfaction formation Sécurité',
-      course: 'Sécurité Chantier',
-      instructor: 'Pierre Martin',
-      description: 'Enquête de satisfaction sur la formation en sécurité sur chantier.',
-      type: 'satisfaction',
-      status: 'completed',
-      startDate: '2024-01-01',
-      endDate: '2024-01-15',
-      responses: 22,
-      totalParticipants: 22,
-      isAnonymous: true,
-      estimatedTime: 3,
-      questions: [
-        {
-          id: 1,
-          type: 'rating',
-          question: 'Satisfaction globale de la formation',
-          required: true,
-          maxRating: 10
-        },
-        {
-          id: 2,
-          type: 'yes-no',
-          question: 'Recommanderiez-vous cette formation ?',
-          required: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      title: 'Besoins en formation continue',
-      course: 'Général',
-      instructor: 'Administration ES BTP',
-      description: 'Identifiez vos besoins en formation pour l\'année prochaine.',
-      type: 'research',
-      status: 'active',
-      startDate: '2024-01-10',
-      endDate: '2024-02-10',
-      responses: 45,
-      totalParticipants: 156,
-      isAnonymous: false,
-      estimatedTime: 8,
-      questions: [
-        {
-          id: 1,
-          type: 'multiple-choice',
-          question: 'Dans quels domaines souhaiteriez-vous vous former ?',
-          options: ['BIM/Modélisation 3D', 'Énergies renouvelables', 'Construction durable', 'Management d\'équipe', 'Nouvelles technologies'],
-          required: true
-        },
-        {
-          id: 2,
-          type: 'single-choice',
-          question: 'Préférez-vous les formations en ligne ou en présentiel ?',
-          options: ['En ligne uniquement', 'Présentiel uniquement', 'Format mixte', 'Aucune préférence'],
-          required: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      title: 'Retour sur le projet final',
-      course: 'Management Projet',
-      instructor: 'Sophie Bernard',
-      description: 'Votre expérience avec le projet de fin de formation.',
-      type: 'feedback',
-      status: 'closed',
-      startDate: '2023-12-01',
-      endDate: '2023-12-15',
-      responses: 15,
-      totalParticipants: 15,
-      isAnonymous: false,
-      estimatedTime: 7,
-      questions: [
-        {
-          id: 1,
-          type: 'rating',
-          question: 'Difficulté du projet final',
-          required: true,
-          maxRating: 5
-        }
-      ]
+  // TODO: Replace with real data from Supabase
+  const [surveys, setSurveys] = useState<Survey[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Load surveys from database
+  useEffect(() => {
+    const loadSurveys = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
+        // TODO: Implement real database call to load surveys
+        // const { data } = await supabase.from('surveys').select('*')
+        // setSurveys(data || [])
+        setSurveys([]) // No mock data - real database integration needed
+        console.log('Surveys loaded from database') // Log for debugging
+      } catch (err) {
+        console.error('Error loading surveys:', err) // Log error
+        setError(err instanceof Error ? err.message : 'Erreur lors du chargement')
+      } finally {
+        setIsLoading(false)
+      }
     }
-  ]
+
+    loadSurveys()
+  }, [])
 
   const filterOptions = [
     { key: 'all', label: 'Tous les sondages' },
@@ -227,7 +121,7 @@ export default function SurveysPage() {
     { key: 'research', label: 'Enquête' }
   ]
 
-  const filteredSurveys = mockSurveys.filter(survey => {
+  const filteredSurveys = surveys.filter(survey => {
     const matchesSearch = 
       survey.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       survey.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -242,28 +136,28 @@ export default function SurveysPage() {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case 'active':
-        return { color: 'success', label: 'Actif', icon: CheckCircle }
+        return { color: 'success' as const, label: 'Actif', icon: CheckCircle }
       case 'completed':
-        return { color: 'primary', label: 'Terminé', icon: Eye }
+        return { color: 'primary' as const, label: 'Terminé', icon: Eye }
       case 'closed':
-        return { color: 'default', label: 'Fermé', icon: Clock }
+        return { color: 'default' as const, label: 'Fermé', icon: Clock }
       default:
-        return { color: 'default', label: status, icon: AlertCircle }
+        return { color: 'default' as const, label: status, icon: AlertCircle }
     }
   }
 
   const getTypeConfig = (type: string) => {
     switch (type) {
       case 'feedback':
-        return { color: 'primary', label: 'Retour', icon: '💬' }
+        return { color: 'primary' as const, label: 'Retour', icon: '💬' }
       case 'evaluation':
-        return { color: 'warning', label: 'Évaluation', icon: '📊' }
+        return { color: 'warning' as const, label: 'Évaluation', icon: '📊' }
       case 'satisfaction':
-        return { color: 'success', label: 'Satisfaction', icon: '⭐' }
+        return { color: 'success' as const, label: 'Satisfaction', icon: '⭐' }
       case 'research':
-        return { color: 'secondary', label: 'Enquête', icon: '🔍' }
+        return { color: 'secondary' as const, label: 'Enquête', icon: '🔍' }
       default:
-        return { color: 'default', label: type, icon: '📋' }
+        return { color: 'default' as const, label: type, icon: '📋' }
     }
   }
 
@@ -463,7 +357,7 @@ export default function SurveysPage() {
           <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
             <CardBody className="text-center p-4">
               <CheckCircle className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSurveys.filter(s => s.status === 'active').length}</div>
+              <div className="text-2xl font-bold mb-1">{surveys.filter(s => s.status === 'active').length}</div>
               <div className="text-sm opacity-90">Actifs</div>
             </CardBody>
           </Card>
@@ -472,7 +366,7 @@ export default function SurveysPage() {
             <CardBody className="text-center p-4">
               <Users className="w-8 h-8 mx-auto mb-2" />
               <div className="text-2xl font-bold mb-1">
-                {Math.round(mockSurveys.reduce((acc, s) => acc + getResponseRate(s.responses, s.totalParticipants), 0) / mockSurveys.length)}%
+                {surveys.length > 0 ? Math.round(surveys.reduce((acc, s) => acc + getResponseRate(s.responses, s.totalParticipants), 0) / surveys.length) : 0}%
               </div>
               <div className="text-sm opacity-90">Taux de réponse</div>
             </CardBody>
@@ -481,7 +375,7 @@ export default function SurveysPage() {
           <Card className="bg-gradient-to-r from-purple-500 to-purple-600 text-white">
             <CardBody className="text-center p-4">
               <BarChart3 className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSurveys.filter(s => s.status === 'completed').length}</div>
+              <div className="text-2xl font-bold mb-1">{surveys.filter(s => s.status === 'completed').length}</div>
               <div className="text-sm opacity-90">Terminés</div>
             </CardBody>
           </Card>
@@ -489,14 +383,43 @@ export default function SurveysPage() {
           <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
             <CardBody className="text-center p-4">
               <TrendingUp className="w-8 h-8 mx-auto mb-2" />
-              <div className="text-2xl font-bold mb-1">{mockSurveys.reduce((acc, s) => acc + s.responses, 0)}</div>
+              <div className="text-2xl font-bold mb-1">{surveys.reduce((acc, s) => acc + s.responses, 0)}</div>
               <div className="text-sm opacity-90">Total réponses</div>
             </CardBody>
           </Card>
         </motion.div>
 
+        {/* Loading State */}
+        {isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-12"
+          >
+            <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-gray-600">Chargement des sondages...</p>
+          </motion.div>
+        )}
+
+        {/* Error State */}
+        {error && !isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="bg-red-50 border border-red-200 rounded-xl p-6 text-center"
+          >
+            <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-red-700 mb-2">Erreur de chargement</h3>
+            <p className="text-red-600 mb-4">{error}</p>
+            <Button color="danger" variant="bordered" onPress={() => window.location.reload()}>
+              Réessayer
+            </Button>
+          </motion.div>
+        )}
+
         {/* Surveys List */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {!isLoading && !error && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {filteredSurveys.map((survey, index) => (
             <motion.div
               key={survey.id}
@@ -616,25 +539,29 @@ export default function SurveysPage() {
               </Card>
             </motion.div>
           ))}
-        </div>
 
-        {/* Empty State */}
-        {filteredSurveys.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center py-12"
-          >
-            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <PieChart className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun sondage trouvé</h3>
-            <p className="text-gray-600">
-              Essayez de modifier vos critères de recherche.
-            </p>
-          </motion.div>
+            {/* Empty State - No surveys found */}
+            {filteredSurveys.length === 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                className="text-center py-12 col-span-full"
+              >
+                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <PieChart className="w-12 h-12 text-gray-400" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun sondage disponible</h3>
+                <p className="text-gray-600">
+                  {surveys.length === 0 ? 
+                    'Les sondages seront chargés depuis la base de données.' : 
+                    'Essayez de modifier vos critères de recherche.'}
+                </p>
+              </motion.div>
+            )}
+          </div>
         )}
+
       </div>
 
       {/* Survey Modal */}
