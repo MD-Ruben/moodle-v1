@@ -73,6 +73,9 @@ import {
   Divider,
   Switch
 } from '@heroui/react'
+import {
+  LiquidGlassCard
+} from '@/components/ui/LiquidGlass'
 
 export default function TeacherDashboard() {
   const [selectedPeriod, setSelectedPeriod] = useState('this-week')
@@ -330,32 +333,34 @@ export default function TeacherDashboard() {
         </motion.div>
 
         {/* Statistiques rapides */}
-        <div className="klassci-stats-grid mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {quickStats.map((stat, index) => (
             <motion.div
               key={stat.title}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="klassci-stat-card"
+              className="hover:scale-105 transition-all duration-300"
             >
-              <div className="klassci-stat-header">
+              <LiquidGlassCard variant="compact">
+                <div className="flex items-start justify-between">
                 <div>
-                  <div className="klassci-stat-title">{stat.title}</div>
-                  <div className="klassci-stat-value">{stat.value}</div>
-                  <div className={`klassci-stat-trend ${stat.trend === 'up' ? 'positive' : 'negative'}`}>
+                  <div className="text-sm font-medium text-gray-600 mb-1">{stat.title}</div>
+                  <div className="text-3xl font-bold text-gray-900 mb-2">{stat.value}</div>
+                  <div className={`flex items-center text-xs font-medium ${stat.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
                     {stat.trend === 'up' ? (
-                      <ArrowUp className="w-4 h-4" />
+                      <ArrowUp className="w-3 h-3 mr-1" />
                     ) : (
-                      <ArrowDown className="w-4 h-4" />
+                      <ArrowDown className="w-3 h-3 mr-1" />
                     )}
                     <span>{stat.change}</span>
                   </div>
                 </div>
-                <div className="klassci-stat-icon">
-                  <stat.icon />
+                <div className={`p-3 rounded-xl bg-gradient-to-r from-${stat.color}-500/10 to-${stat.color}-600/10 shimmer-effect`}>
+                  <stat.icon className={`w-6 h-6 text-${stat.color}-600`} />
                 </div>
               </div>
+              </LiquidGlassCard>
             </motion.div>
           ))}
         </div>
@@ -388,7 +393,7 @@ export default function TeacherDashboard() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: index * 0.1 }}
                     >
-                      <div className="klassci-card bg-gray-50/50 hover:bg-gray-100/50 transition-colors">
+                      <div className="card-glass hover:border-primary-300/30 transition-all duration-300">
                         <div className="p-6">
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-4">

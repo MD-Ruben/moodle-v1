@@ -37,6 +37,9 @@ import {
   Progress,
   Chip
 } from '@/components/ui'
+import {
+  LiquidGlassCard
+} from '@/components/ui/LiquidGlass'
 
 export default function StudentDashboard() {
   const [selectedPeriod, setSelectedPeriod] = useState('this-week')
@@ -288,11 +291,10 @@ export default function StudentDashboard() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: index * 0.1 }}
                     >
-                      <div className="klassci-card bg-gray-50/50 hover:bg-gray-100/50 transition-colors">
-                        <div className="p-6">
+                      <LiquidGlassCard className="border-gray-200/50 hover:border-primary-300/30 transition-all duration-300" variant="default">
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center space-x-4">
-                              <div className={`w-12 h-12 bg-gradient-to-r from-${course.color}-500 to-${course.color}-600 rounded-xl flex items-center justify-center`}>
+                              <div className={`w-12 h-12 bg-gradient-to-r from-${course.color}-500 to-${course.color}-600 rounded-xl flex items-center justify-center shimmer-effect`}>
                                 <BookOpen className="w-6 h-6 text-white" />
                               </div>
                               <div>
@@ -333,19 +335,18 @@ export default function StudentDashboard() {
                               <p className="font-semibold text-gray-900">{course.nextSession}</p>
                             </div>
                             <div className="flex space-x-2">
-                              <button className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                              <button className="glassmorphism p-3 text-blue-600 hover:bg-blue-50/50 transition-all duration-300 hover:scale-105">
                                 <Play className="w-4 h-4" />
                               </button>
-                              <button className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
+                              <button className="glassmorphism p-3 text-gray-600 hover:bg-gray-50/50 transition-all duration-300 hover:scale-105">
                                 <FileText className="w-4 h-4" />
                               </button>
-                              <button className="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition-colors">
+                              <button className="glassmorphism p-3 text-green-600 hover:bg-green-50/50 transition-all duration-300 hover:scale-105">
                                 <Eye className="w-4 h-4" />
                               </button>
                             </div>
                           </div>
-                        </div>
-                      </div>
+                      </LiquidGlassCard>
                     </motion.div>
                   ))}
                 </div>
