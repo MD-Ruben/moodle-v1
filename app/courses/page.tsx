@@ -28,7 +28,7 @@ import {
   SelectItem,
   Button,
   ButtonGroup
-} from '@nextui-org/react'
+} from '@heroui/react'
 import CourseModal from '../../components/CourseModals'
 
 export default function CoursesPage() {

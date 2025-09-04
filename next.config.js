@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@nextui-org/react', '@nextui-org/theme', '@nextui-org/system'],
+  transpilePackages: ['@heroui/react', '@heroui/theme', '@heroui/system'],
   images: {
     remotePatterns: [
       {

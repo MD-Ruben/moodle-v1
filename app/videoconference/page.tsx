@@ -40,7 +40,7 @@ import {
   ModalFooter,
   useDisclosure,
   Divider
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface RecentMeeting {
   id: string

@@ -38,7 +38,7 @@ import {
   Checkbox,
   Textarea,
   Divider
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface Survey {
   id: number

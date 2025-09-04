@@ -45,7 +45,7 @@ import {
   ModalFooter,
   Textarea,
   Divider
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface CalendarEvent {
   id: number

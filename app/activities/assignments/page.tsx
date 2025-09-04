@@ -37,7 +37,7 @@ import {
   ModalFooter,
   Textarea,
   Divider
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface Assignment {
   id: number

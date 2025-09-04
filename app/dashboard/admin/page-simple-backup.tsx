@@ -23,7 +23,7 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 export default function AdminDashboard() {
   const [showUserModal, setShowUserModal] = useState(false)

@@ -37,7 +37,7 @@ import {
   RadioGroup,
   Radio,
   Divider
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface Quiz {
   id: number

@@ -18,7 +18,7 @@ import {
   Pagination,
   Selection,
   SortDescriptor
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { Search, Filter, Download, MoreVertical, ArrowUpDown } from 'lucide-react'
 
 interface TableColumn {

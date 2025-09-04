@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Target } from 'lucide-react'
-import { Chip } from '@nextui-org/react'
+import { Chip } from '@heroui/react'
 
 interface Task {
   task: string

@@ -10,8 +10,8 @@ export type AppPropsWithLayout = AppProps & {
   Component: NextPageWithLayout;
 };
 
-declare module "@nextui-org/react" {
-  export interface NextUIProviderProps {
+declare module "@heroui/react" {
+  export interface HeroUIProviderProps {
     children: ReactNode;
   }
 }

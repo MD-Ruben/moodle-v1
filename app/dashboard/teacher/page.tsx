@@ -72,7 +72,7 @@ import {
   SelectItem,
   Divider,
   Switch
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 export default function TeacherDashboard() {
   const [selectedPeriod, setSelectedPeriod] = useState('this-week')

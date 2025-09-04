@@ -7,7 +7,7 @@ import {
   ModalBody, 
   ModalFooter,
   Button
-} from '@nextui-org/react'
+} from '@heroui/react'
 import { X, AlertTriangle, CheckCircle, Info, AlertCircle } from 'lucide-react'
 
 interface ModalAction {

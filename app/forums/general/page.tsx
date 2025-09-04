@@ -37,7 +37,7 @@ import {
   ModalFooter,
   Textarea,
   useDisclosure
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface ForumThread {
   id: number

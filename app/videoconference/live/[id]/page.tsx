@@ -39,7 +39,7 @@ import {
   ScrollShadow,
   Tabs,
   Tab
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface ChatMessage {
   id: number

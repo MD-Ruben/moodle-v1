@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { ChevronRight, MoreHorizontal } from 'lucide-react'
-import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@nextui-org/react'
+import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react'
 
 interface CardAction {
   label: string

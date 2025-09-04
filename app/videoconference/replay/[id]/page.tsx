@@ -42,7 +42,7 @@ import {
   Input,
   Select,
   SelectItem
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 interface ReplayData {
   id: string

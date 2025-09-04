@@ -67,7 +67,7 @@ import {
   TableBody,
   TableRow,
   TableCell
-} from '@nextui-org/react'
+} from '@heroui/react'
 
 export default function AdminDashboard() {
   const [selectedPeriod, setSelectedPeriod] = useState('this-week')
