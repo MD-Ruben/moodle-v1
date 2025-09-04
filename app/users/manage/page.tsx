@@ -64,12 +64,16 @@ export default function ManageUsersPage() {
     const loadUsers = async () => {
       setIsLoading(true)
       try {
-        // const response = await fetch('/api/users')
-        // const data = await response.json()
-        // setUsers(data)
+        console.log('Chargement des utilisateurs depuis l\'API...')
+        const response = await fetch('/api/users/manage')
         
-        // Pour l'instant, on initialise avec un tableau vide (pas de mock)
-        setUsers([])
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+        }
+        
+        const data = await response.json()
+        console.log('Utilisateurs chargés:', data)
+        setUsers(data)
       } catch (error) {
         console.error('Erreur lors du chargement des utilisateurs:', error)
         setUsers([])
@@ -450,15 +454,21 @@ export default function ManageUsersPage() {
             variant: "primary",
             onClick: async () => {
               try {
-                // const response = await fetch('/api/users', {
-                //   method: 'POST',
-                //   headers: { 'Content-Type': 'application/json' },
-                //   body: JSON.stringify(newUser)
-                // })
-                // if (response.ok) {
-                //   const createdUser = await response.json()
-                //   setUsers([...users, createdUser])
                 console.log('Creating user:', newUser)
+                const response = await fetch('/api/users/manage', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newUser)
+                })
+                
+                if (response.ok) {
+                  const createdUser = await response.json()
+                  setUsers([...users, createdUser])
+                  console.log('Utilisateur créé avec succès:', createdUser)
+                } else {
+                  throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+                }
+                
                 setNewUser({
                   name: '',
                   email: '',
@@ -468,7 +478,6 @@ export default function ManageUsersPage() {
                   password: generateDefaultPassword()
                 })
                 setIsCreateOpen(false)
-                // }
               } catch (error) {
                 console.error('Erreur lors de la création:', error)
               }
@@ -659,17 +668,22 @@ export default function ManageUsersPage() {
             variant: "primary",
             onClick: async () => {
               try {
-                // const response = await fetch(`/api/users/${editUser.id}`, {
-                //   method: 'PUT',
-                //   headers: { 'Content-Type': 'application/json' },
-                //   body: JSON.stringify(editUser)
-                // })
-                // if (response.ok) {
-                //   const updatedUser = await response.json()
-                //   setUsers(users.map(u => u.id === editUser.id ? updatedUser : u))
                 console.log('Updating user:', editUser)
+                const response = await fetch('/api/users/manage', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(editUser)
+                })
+                
+                if (response.ok) {
+                  const updatedUser = await response.json()
+                  setUsers(users.map(u => u.id === editUser.id ? updatedUser : u))
+                  console.log('Utilisateur mis à jour avec succès:', updatedUser)
+                } else {
+                  throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+                }
+                
                 setIsEditOpen(false)
-                // }
               } catch (error) {
                 console.error('Erreur lors de la mise à jour:', error)
               }
@@ -756,14 +770,19 @@ export default function ManageUsersPage() {
             variant: "danger",
             onClick: async () => {
               try {
-                // const response = await fetch(`/api/users/${selectedUser.id}`, {
-                //   method: 'DELETE'
-                // })
-                // if (response.ok) {
-                //   setUsers(users.filter(u => u.id !== selectedUser.id))
                 console.log('Deleting user:', selectedUser)
+                const response = await fetch(`/api/users/manage?id=${selectedUser.id}`, {
+                  method: 'DELETE'
+                })
+                
+                if (response.ok) {
+                  setUsers(users.filter(u => u.id !== selectedUser.id))
+                  console.log('Utilisateur supprimé avec succès')
+                } else {
+                  throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+                }
+                
                 setIsDeleteOpen(false)
-                // }
               } catch (error) {
                 console.error('Erreur lors de la suppression:', error)
               }
