@@ -307,3 +307,65 @@ export const FloatingOrbe = ({
     />
   )
 }
+
+interface LiquidGlassStatCardProps {
+  title: string
+  value: string | number
+  icon?: ReactNode
+  trend?: {
+    value: number
+    direction: 'up' | 'down'
+  }
+  className?: string
+}
+
+export const LiquidGlassStatCard = ({
+  title,
+  value,
+  icon,
+  trend,
+  className = ''
+}: LiquidGlassStatCardProps) => {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.02 }}
+      className={`bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-6 shadow-xl ${className}`}
+    >
+      <div className="flex items-center justify-between mb-4">
+        {icon && (
+          <div className="p-2 bg-blue-500/20 rounded-lg">
+            <div className="text-blue-300 w-6 h-6">
+              {icon}
+            </div>
+          </div>
+        )}
+        {trend && (
+          <div className={`flex items-center gap-1 text-sm ${trend.direction === 'up' ? 'text-green-400' : 'text-red-400'}`}>
+            <span>{trend.direction === 'up' ? '↗' : '↘'}</span>
+            <span>{Math.abs(trend.value)}%</span>
+          </div>
+        )}
+      </div>
+      <div>
+        <h3 className="text-blue-200 text-sm font-medium mb-1">{title}</h3>
+        <p className="text-white text-2xl font-bold">{value}</p>
+      </div>
+    </motion.div>
+  )
+}
+
+interface LiquidGlassStatsGridProps {
+  children: ReactNode
+  className?: string
+}
+
+export const LiquidGlassStatsGrid = ({
+  children,
+  className = ''
+}: LiquidGlassStatsGridProps) => {
+  return (
+    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}>
+      {children}
+    </div>
+  )
+}
