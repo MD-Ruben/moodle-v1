@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { 
   ArrowLeft,
@@ -18,121 +18,53 @@ import {
   Edit,
   Calendar,
   Award,
-  TrendingUp
+  TrendingUp,
+  Bell,
+  Sparkles
 } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { 
-  Input,
-  Select,
-  SelectItem,
-  Button,
-  ButtonGroup
-} from '@heroui/react'
-import CourseModal from '../../components/CourseModals'
+import {
+  LiquidGlassBackground,
+  LiquidGlassCard,
+  LiquidGlassButton,
+  LiquidGlassInput,
+  LiquidGlassSelect,
+  FloatingOrbe,
+  LiquidGlassStatCard,
+  LiquidGlassStatsGrid
+} from '@/components/ui/LiquidGlass'
 
 export default function CoursesPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [viewMode, setViewMode] = useState('grid')
   const [sortBy, setSortBy] = useState('recent')
-  const [modalState, setModalState] = useState({
-    isOpen: false,
-    mode: 'view' as 'create' | 'edit' | 'view',
-    course: null as any
+  const [courses, setCourses] = useState([])
+  const [stats, setStats] = useState({
+    total_courses: 0,
+    completed_courses: 0,
+    in_progress_courses: 0,
+    average_rating: 0
   })
 
-  const openModal = (mode: 'create' | 'edit' | 'view', course?: any) => {
-    setModalState({
-      isOpen: true,
-      mode,
-      course: course || null
-    })
-  }
+  // Récupération des données
+  useEffect(() => {
+    // Stats des cours
+    fetch('/api/courses/stats')
+      .then(res => res.json())
+      .then(data => {
+        if (data.stats) {
+          setStats(data.stats)
+        }
+      })
+      .catch(error => console.error('Erreur stats cours:', error))
 
-  const closeModal = () => {
-    setModalState({
-      isOpen: false,
-      mode: 'view',
-      course: null
-    })
-  }
-
-  // Mock data
-  const courses = [
-    {
-      id: 1,
-      title: 'Gros Œuvre Fondamental',
-      description: 'Apprenez les bases essentielles du gros œuvre dans la construction BTP',
-      category: 'Construction',
-      instructor: 'Marie Dubois',
-      duration: '45h',
-      students: 124,
-      rating: 4.8,
-      progress: 78,
-      thumbnail: '/logo.png',
-      level: 'Débutant',
-      price: 'Gratuit',
-      status: 'active',
-      lastUpdated: '2024-01-15',
-      modules: 12,
-      nextLesson: 'Fondations en béton armé'
-    },
-    {
-      id: 2,
-      title: 'Sécurité sur Chantier Avancée',
-      description: 'Maîtrisez les protocoles de sécurité et la gestion des risques',
-      category: 'Sécurité',
-      instructor: 'Pierre Martin',
-      duration: '32h',
-      students: 89,
-      rating: 4.9,
-      progress: 65,
-      thumbnail: '/logo.png',
-      level: 'Intermédiaire',
-      price: 'Gratuit',
-      status: 'active',
-      lastUpdated: '2024-01-12',
-      modules: 8,
-      nextLesson: 'EPI et équipements'
-    },
-    {
-      id: 3,
-      title: 'Management de Projet BTP',
-      description: 'Développez vos compétences en gestion de projets de construction',
-      category: 'Management',
-      instructor: 'Sophie Bernard',
-      duration: '28h',
-      students: 67,
-      rating: 4.7,
-      progress: 42,
-      thumbnail: '/logo.png',
-      level: 'Avancé',
-      price: 'Gratuit',
-      status: 'active',
-      lastUpdated: '2024-01-10',
-      modules: 10,
-      nextLesson: 'Planification et scheduling'
-    },
-    {
-      id: 4,
-      title: 'Second Œuvre - Électricité',
-      description: 'Installation électrique dans le bâtiment et normes en vigueur',
-      category: 'Installation',
-      instructor: 'Jean Leroy',
-      duration: '38h',
-      students: 156,
-      rating: 4.6,
-      progress: 89,
-      thumbnail: '/logo.png',
-      level: 'Intermédiaire',
-      price: 'Gratuit',
-      status: 'active',
-      lastUpdated: '2024-01-08',
-      modules: 14,
-      nextLesson: 'Tableaux électriques'
-    }
-  ]
+    // Liste des cours
+    fetch('/api/courses')
+      .then(res => res.json())
+      .then(data => setCourses(data || []))
+      .catch(error => console.error('Erreur cours:', error))
+  }, [])
 
   const categories = [
     { value: 'all', label: 'Tous les cours' },
@@ -150,400 +82,394 @@ export default function CoursesPage() {
   ]
 
   const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.instructor.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = course.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.instructor?.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory
     return matchesSearch && matchesCategory
   })
 
+  const statsData = [
+    {
+      title: "Total Cours",
+      value: stats.total_courses,
+      trend: 'up',
+      change: '+3 ce mois',
+      color: 'blue',
+      icon: BookOpen,
+      bgGradient: "from-blue-50 to-blue-100"
+    },
+    {
+      title: "Cours Terminés",  
+      value: stats.completed_courses,
+      trend: 'up',
+      change: '+2 terminés',
+      color: 'green',
+      icon: Award,
+      bgGradient: "from-green-50 to-green-100"
+    },
+    {
+      title: "En Cours",
+      value: stats.in_progress_courses,
+      trend: 'up', 
+      change: '1 nouveau',
+      color: 'orange',
+      icon: Clock,
+      bgGradient: "from-orange-50 to-orange-100"
+    },
+    {
+      title: "Note Moyenne",
+      value: `${stats.average_rating}/5`,
+      trend: 'up',
+      change: '+0.2 points',
+      color: 'purple',
+      icon: Star,
+      bgGradient: "from-purple-50 to-purple-100"
+    }
+  ]
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-green-50">
-      {/* Header */}
-      <header className="bg-white/95 backdrop-blur-2xl border-b border-white/20 sticky top-0 z-50 shadow-lg">
-        <div className="container mx-auto px-6 py-4">
+    <LiquidGlassBackground variant="dark" className="klassci-dashboard">
+      {/* Floating Orbes for ambient effect */}
+      <FloatingOrbe size="lg" position="top-right" color="blue" delay={0} />
+      <FloatingOrbe size="md" position="bottom-left" color="indigo" delay={1} />
+      <FloatingOrbe size="sm" position="center" color="purple" delay={2} />
+      
+      {/* Liquid Glass Navbar */}
+      <div className="relative z-20">
+        <LiquidGlassCard variant="compact" opacity={5} blur="xl" className="m-6 mb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <Link href="/dashboard/student" className="p-2 hover:bg-gray-100 rounded-xl transition-colors duration-300">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
+              <Link href="/dashboard/student" className="p-2 hover:bg-white/10 rounded-xl transition-colors duration-300">
+                <ArrowLeft className="w-6 h-6 text-blue-300" />
               </Link>
-              <div className="relative">
-                <Image
-                  src="/logo.png"
-                  alt="ES BTP Logo"
-                  width={50}
-                  height={50}
-                  className="rounded-2xl shadow-lg"
-                />
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <BookOpen className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-black text-green-700">Mes Cours</h1>
-                <p className="text-sm font-semibold text-gray-600">Explorez et gérez vos formations</p>
+                <h1 className="text-xl font-black text-white">
+                  KLASSCI Cours
+                </h1>
+                <p className="text-blue-200 text-sm">Catalogue de Formation</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="w-5 h-5 text-blue-300" />
+              </div>
+              <div className="relative">
+                <Bell className="w-5 h-5 text-blue-300" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+              </div>
+              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm font-bold">KC</span>
               </div>
             </div>
           </div>
-        </div>
-      </header>
+        </LiquidGlassCard>
+      </div>
 
-      <div className="container mx-auto px-6 py-8">
-        {/* Filters and Actions */}
+      <div className="container mx-auto px-6 py-4">
+        {/* Header Liquid Glass */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-white/50 mb-8"
+          transition={{ duration: 0.8 }}
+          className="mb-8"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Search and Filters */}
-            <div className="flex flex-col md:flex-row gap-4 flex-1 w-full">
-              {/* Search */}
-              <div className="relative flex-1 min-w-[300px]">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 z-10" />
-                <Input
-                  type="text"
-                  placeholder="Rechercher un cours..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full"
-                  variant="bordered"
-                  size="lg"
-                  classNames={{
-                    base: "w-full",
-                    mainWrapper: "w-full",
-                    input: "bg-white pl-12 w-full",
-                    inputWrapper: "bg-white border-gray-300 shadow-sm hover:border-green-400 data-[hover=true]:border-green-400 group-data-[focus=true]:border-green-500 w-full"
-                  }}
-                />
+          <LiquidGlassCard variant="large" opacity={8} className="text-center">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex-1 text-left">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="flex items-center gap-4 mb-4"
+                >
+                  <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-4xl font-black text-white mb-2">
+                      Catalogue de Cours KLASSCI
+                    </h1>
+                    <p className="text-blue-200 text-lg">
+                      Explorez et gérez vos formations BTP
+                    </p>
+                  </div>
+                </motion.div>
               </div>
-
-              {/* Category Filter */}
-              <Select
-                placeholder="Catégorie"
-                selectedKeys={[selectedCategory]}
-                onSelectionChange={(keys) => setSelectedCategory(Array.from(keys)[0] as string)}
-                className="min-w-[180px]"
-                variant="bordered"
+              
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="flex flex-wrap gap-3 lg:flex-shrink-0"
               >
-                {categories.map((category) => (
-                  <SelectItem key={category.value} value={category.value}>
-                    {category.label}
-                  </SelectItem>
-                ))}
-              </Select>
-
-              {/* Sort */}
-              <Select
-                placeholder="Trier par"
-                selectedKeys={[sortBy]}
-                onSelectionChange={(keys) => setSortBy(Array.from(keys)[0] as string)}
-                className="min-w-[160px]"
-                variant="bordered"
-              >
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
-
-            {/* View Mode and Actions */}
-            <div className="flex items-center space-x-3">
-              <ButtonGroup variant="bordered">
-                <Button
-                  isIconOnly
-                  onPress={() => setViewMode('grid')}
-                  color={viewMode === 'grid' ? 'success' : 'default'}
-                  variant={viewMode === 'grid' ? 'solid' : 'bordered'}
+                <LiquidGlassButton
+                  variant="primary"
+                  size="lg"
                 >
-                  <Grid className="w-4 h-4" />
-                </Button>
-                <Button
-                  isIconOnly
-                  onPress={() => setViewMode('list')}
-                  color={viewMode === 'list' ? 'success' : 'default'}
-                  variant={viewMode === 'list' ? 'solid' : 'bordered'}
-                >
-                  <List className="w-4 h-4" />
-                </Button>
-              </ButtonGroup>
-
-              <Button
-                color="success"
-                onPress={() => openModal('create')}
-                startContent={<Plus className="w-4 h-4" />}
-              >
-                Nouveau cours
-              </Button>
+                  <Plus className="w-5 h-5 mr-2" />
+                  Nouveau cours
+                </LiquidGlassButton>
+                <LiquidGlassButton variant="secondary">
+                  <Filter className="w-5 h-5 mr-2" />
+                  Filtres
+                </LiquidGlassButton>
+                <LiquidGlassButton variant="secondary">
+                  <Grid className="w-5 h-5 mr-2" />
+                  Vue grille
+                </LiquidGlassButton>
+              </motion.div>
             </div>
-          </div>
+          </LiquidGlassCard>
         </motion.div>
 
-        {/* Results Info */}
+        {/* Statistiques Liquid Glass */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="mb-8"
+        >
+          <LiquidGlassStatsGrid columns={4}>
+            {statsData.map((stat, index) => (
+              <LiquidGlassStatCard
+                key={stat.title}
+                title={stat.title}
+                value={stat.value}
+                trend={stat.trend}
+                change={stat.change}
+                icon={stat.icon}
+                color={stat.color}
+                delay={index * 0.1}
+              />
+            ))}
+          </LiquidGlassStatsGrid>
+        </motion.div>
+
+        {/* Filtres Liquid Glass */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
+          transition={{ duration: 0.8, delay: 0.5 }}
+          className="mb-8"
+        >
+          <LiquidGlassCard variant="default">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="flex flex-col md:flex-row gap-4 flex-1 w-full">
+                {/* Search */}
+                <div className="flex-1">
+                  <LiquidGlassInput
+                    placeholder="Rechercher un cours..."
+                    icon={<Search className="w-5 h-5" />}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+
+                {/* Category Filter */}
+                <div className="min-w-[200px]">
+                  <LiquidGlassSelect
+                    placeholder="Sélectionnez une catégorie"
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    options={categories}
+                    icon={<Filter className="w-5 h-5" />}
+                  />
+                </div>
+
+                {/* Sort */}
+                <div className="min-w-[180px]">
+                  <LiquidGlassSelect
+                    placeholder="Trier par"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    options={sortOptions}
+                    icon={<TrendingUp className="w-5 h-5" />}
+                  />
+                </div>
+              </div>
+            </div>
+          </LiquidGlassCard>
+        </motion.div>
+
+        {/* Résultats */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
           className="mb-6"
         >
-          <p className="text-gray-600">
-            <span className="font-semibold">{filteredCourses.length}</span> cours trouvé{filteredCourses.length > 1 ? 's' : ''}
+          <p className="text-blue-200 font-medium">
+            <span className="font-bold">{filteredCourses.length}</span> cours trouvé{filteredCourses.length > 1 ? 's' : ''}
             {searchTerm && <span> pour "{searchTerm}"</span>}
           </p>
         </motion.div>
 
-        {/* Courses Grid/List */}
-        {viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCourses.map((course, index) => (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group"
-              >
-                {/* Course Image */}
-                <div className="relative h-48 bg-gradient-to-br from-green-100 to-gray-100">
-                  <Image
-                    src={course.thumbnail}
-                    alt={course.title}
-                    width={300}
-                    height={200}
-                    className="w-full h-full object-cover opacity-20"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                      {course.category}
-                    </span>
-                  </div>
-                  <div className="absolute top-4 right-4">
-                    <button 
-                      onClick={() => openModal('edit', course)}
-                      className="p-2 bg-white/20 backdrop-blur-sm rounded-xl hover:bg-white/30 transition-all duration-300"
-                    >
-                      <Edit className="w-4 h-4 text-white" />
-                    </button>
-                  </div>
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <div className="flex items-center justify-between text-white">
-                      <span className="text-sm font-medium">{course.level}</span>
-                      <div className="flex items-center space-x-1">
-                        <Star className="w-4 h-4 fill-current text-yellow-400" />
-                        <span className="text-sm">{course.rating}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Course Content */}
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-                    {course.title}
-                  </h3>
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                    {course.description}
-                  </p>
-
-                  {/* Instructor */}
-                  <div className="flex items-center space-x-2 mb-4">
-                    <div className="w-8 h-8 bg-green-600 rounded-xl flex items-center justify-center">
-                      <span className="text-white text-xs font-bold">
-                        {course.instructor.split(' ').map(n => n[0]).join('')}
-                      </span>
-                    </div>
-                    <span className="text-sm font-medium text-gray-700">{course.instructor}</span>
-                  </div>
-
-                  {/* Course Stats */}
-                  <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
-                    <div className="flex items-center space-x-1">
-                      <Clock className="w-4 h-4" />
-                      <span>{course.duration}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Users className="w-4 h-4" />
-                      <span>{course.students}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <BookOpen className="w-4 h-4" />
-                      <span>{course.modules} modules</span>
-                    </div>
-                  </div>
-
-                  {/* Progress */}
-                  <div className="mb-4">
-                    <div className="flex justify-between text-sm text-gray-600 mb-1">
-                      <span>Progression</span>
-                      <span>{course.progress}%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="h-2 bg-green-600 rounded-full transition-all duration-500"
-                        style={{ width: `${course.progress}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex space-x-2">
-                    <Link
-                      href={`/courses/${course.id}`}
-                      className="flex-1 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white py-3 rounded-2xl transition-all duration-300 font-semibold"
-                    >
-                      <Play className="w-4 h-4" />
-                      <span>Continuer</span>
-                    </Link>
-                    <button 
-                      onClick={() => openModal('view', course)}
-                      className="p-3 border border-gray-300 hover:bg-gray-50 rounded-2xl transition-all duration-300"
-                    >
-                      <Eye className="w-4 h-4 text-gray-600" />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          /* List View */
-          <div className="space-y-4">
-            {filteredCourses.map((course, index) => (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.05 }}
-                className="bg-white rounded-3xl shadow-lg border border-gray-100 p-6 hover:shadow-xl transition-all duration-300"
-              >
-                <div className="flex items-center space-x-6">
-                  {/* Course Image */}
-                  <div className="relative w-24 h-24 bg-gradient-to-br from-green-100 to-gray-100 rounded-2xl overflow-hidden flex-shrink-0">
-                    <Image
-                      src={course.thumbnail}
-                      alt={course.title}
-                      width={96}
-                      height={96}
-                      className="w-full h-full object-cover opacity-20"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                  </div>
-
-                  {/* Course Info */}
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <h3 className="text-xl font-bold text-gray-900">{course.title}</h3>
-                          <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                            {course.category}
-                          </span>
-                        </div>
-                        
-                        <p className="text-gray-600 mb-3 line-clamp-1">{course.description}</p>
-                        
-                        <div className="flex items-center space-x-6 text-sm text-gray-600">
-                          <div className="flex items-center space-x-1">
-                            <div className="w-6 h-6 bg-green-600 rounded-lg flex items-center justify-center">
-                              <span className="text-white text-xs font-bold">
-                                {course.instructor.split(' ').map(n => n[0]).join('')}
-                              </span>
-                            </div>
-                            <span>{course.instructor}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Clock className="w-4 h-4" />
-                            <span>{course.duration}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Users className="w-4 h-4" />
-                            <span>{course.students} étudiants</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Star className="w-4 h-4 fill-current text-yellow-400" />
-                            <span>{course.rating}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex items-center space-x-2 ml-4">
-                        <Link
-                          href={`/courses/${course.id}`}
-                          className="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl transition-all duration-300 font-semibold"
-                        >
-                          <Play className="w-4 h-4" />
-                          <span>Continuer</span>
-                        </Link>
-                        <button 
-                          onClick={() => openModal('view', course)}
-                          className="p-3 border border-gray-300 hover:bg-gray-50 rounded-2xl transition-all duration-300"
-                        >
-                          <Eye className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <button 
-                          onClick={() => openModal('edit', course)}
-                          className="p-3 border border-gray-300 hover:bg-gray-50 rounded-2xl transition-all duration-300"
-                        >
-                          <Edit className="w-4 h-4 text-gray-600" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Progress */}
-                    <div className="mt-4">
-                      <div className="flex justify-between text-sm text-gray-600 mb-1">
-                        <span>Progression du cours</span>
-                        <span>{course.progress}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div
-                          className="h-2 bg-green-600 rounded-full transition-all duration-500"
-                          style={{ width: `${course.progress}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        )}
-
-        {/* Empty State */}
-        {filteredCourses.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center py-12"
-          >
-            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <BookOpen className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun cours trouvé</h3>
-            <p className="text-gray-600 mb-6">
-              Essayez de modifier vos critères de recherche ou explorez nos catégories.
-            </p>
-            <Button
-              color="success"
-              onPress={() => openModal('create')}
-              startContent={<Plus className="w-4 h-4" />}
+        {/* Liste des cours */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Cours */}
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.7 }}
             >
-              Créer un nouveau cours
-            </Button>
-          </motion.div>
-        )}
-      </div>
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <BookOpen className="w-6 h-6 text-blue-400" />
+                    Cours Disponibles
+                  </h3>
+                  <LiquidGlassButton variant="secondary" size="sm">
+                    <span>Voir tous</span>
+                    <ArrowLeft className="w-4 h-4 ml-1 rotate-180" />
+                  </LiquidGlassButton>
+                </div>
+                <div className="space-y-4">
+                  {filteredCourses.length === 0 ? (
+                    <div className="text-center py-6">
+                      <BookOpen className="w-12 h-12 text-blue-300 mx-auto mb-3" />
+                      <p className="text-white font-medium">Aucun cours disponible</p>
+                      <p className="text-sm text-blue-200">Les cours apparaîtront ici une fois ajoutés</p>
+                    </div>
+                  ) : (
+                    filteredCourses.slice(0, 6).map((course, index) => (
+                      <motion.div
+                        key={course.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.8 + (index * 0.1) }}
+                        className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:bg-white/10 transition-all duration-300"
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                              <BookOpen className="w-6 h-6 text-white" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-white">{course.title}</h4>
+                              <p className="text-sm text-blue-200">Par {course.instructor}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="flex items-center space-x-1">
+                              <Star className="w-4 h-4 fill-current text-yellow-400" />
+                              <span className="text-blue-200 text-sm">{course.rating || '4.5'}</span>
+                            </div>
+                            <span className="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full text-xs font-semibold">
+                              {course.category}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between text-sm text-blue-200 mb-3">
+                          <div className="flex items-center space-x-4">
+                            <div className="flex items-center space-x-1">
+                              <Clock className="w-4 h-4" />
+                              <span>{course.duration || '30h'}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Users className="w-4 h-4" />
+                              <span>{course.students || 0} étudiants</span>
+                            </div>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Link href={`/courses/${course.id}`}>
+                              <button className="p-2 bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition-colors">
+                                <Play className="w-4 h-4" />
+                              </button>
+                            </Link>
+                            <button className="p-2 bg-gray-500/20 text-gray-300 rounded-lg hover:bg-gray-500/30 transition-colors">
+                              <Eye className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                        
+                        {/* Barre de progression */}
+                        <div className="w-full bg-white/10 rounded-full h-2">
+                          <div 
+                            className="bg-gradient-to-r from-blue-400 to-indigo-500 h-2 rounded-full transition-all duration-500"
+                            style={{ width: `${course.progress || 0}%` }}
+                          />
+                        </div>
+                        <div className="mt-2 text-sm text-blue-200">
+                          Progression: {course.progress || 0}%
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </LiquidGlassCard>
+            </motion.div>
+          </div>
 
-      {/* Course Modal */}
-      <CourseModal
-        isOpen={modalState.isOpen}
-        onClose={closeModal}
-        mode={modalState.mode}
-        course={modalState.course}
-      />
-    </div>
+          {/* Sidebar - Catégories et actions */}
+          <div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+            >
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <Filter className="w-6 h-6 text-blue-400" />
+                    Actions Rapides
+                  </h3>
+                </div>
+                <div className="space-y-4">
+                  {/* Actions rapides */}
+                  <div className="space-y-3">
+                    <LiquidGlassButton variant="primary" className="w-full">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Nouveau cours
+                    </LiquidGlassButton>
+                    <LiquidGlassButton variant="secondary" className="w-full">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Planning
+                    </LiquidGlassButton>
+                    <LiquidGlassButton variant="secondary" className="w-full">
+                      <Award className="w-4 h-4 mr-2" />
+                      Mes certificats
+                    </LiquidGlassButton>
+                  </div>
+                  
+                  {/* Catégories populaires */}
+                  <div className="pt-4 border-t border-white/10">
+                    <h4 className="text-lg font-bold text-white mb-4">Catégories Populaires</h4>
+                    <div className="space-y-2">
+                      {categories.slice(1).map((category, index) => (
+                        <motion.button
+                          key={category.value}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.6, delay: 0.9 + (index * 0.1) }}
+                          onClick={() => setSelectedCategory(category.value)}
+                          className={`w-full text-left p-3 rounded-xl transition-all duration-300 ${
+                            selectedCategory === category.value 
+                              ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' 
+                              : 'bg-white/5 text-blue-200 hover:bg-white/10 border border-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{category.label}</span>
+                            <div className="w-6 h-6 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                              <BookOpen className="w-4 h-4 text-blue-400" />
+                            </div>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassCard>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </LiquidGlassBackground>
   )
 }

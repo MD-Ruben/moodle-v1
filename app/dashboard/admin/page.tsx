@@ -48,6 +48,7 @@ import {
   LiquidGlassCard,
   LiquidGlassButton,
   LiquidGlassInput,
+  LiquidGlassSelect,
   FloatingOrbe,
   LiquidGlassStatCard,
   LiquidGlassStatsGrid
@@ -56,6 +57,7 @@ import {
 export default function AdminDashboard() {
   const [showUserModal, setShowUserModal] = useState(false)
   const [showCourseModal, setShowCourseModal] = useState(false)
+  const [newUserRole, setNewUserRole] = useState('')
   
   const [quickStats, setQuickStats] = useState({
     active_users: 0,
@@ -452,10 +454,18 @@ export default function AdminDashboard() {
                   icon={<Mail className="w-5 h-5" />}
                 />
                 <div className="grid grid-cols-2 gap-4">
-                  <LiquidGlassInput
+                  <LiquidGlassSelect
                     label="Rôle"
-                    placeholder="Étudiant"
+                    placeholder="Sélectionnez un rôle"
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value)}
                     icon={<Users className="w-5 h-5" />}
+                    options={[
+                      { value: 'student', label: 'Étudiant' },
+                      { value: 'teacher', label: 'Enseignant' },
+                      { value: 'admin', label: 'Administrateur' }
+                    ]}
+                    required
                   />
                   <LiquidGlassInput
                     label="Mot de passe"

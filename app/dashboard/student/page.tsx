@@ -26,9 +26,7 @@ import {
   Search,
   Bell,
   Sparkles,
-  Activity,
-  Zap,
-  Shield
+  Activity
 } from 'lucide-react'
 import Link from 'next/link'
 import {
@@ -36,16 +34,13 @@ import {
   LiquidGlassCard,
   LiquidGlassButton,
   LiquidGlassInput,
+  LiquidGlassSelect,
   FloatingOrbe,
   LiquidGlassStatCard,
-  LiquidGlassStatsGrid,
-  Progress,
-  Chip
-} from '@/components/ui'
+  LiquidGlassStatsGrid
+} from '@/components/ui/LiquidGlass'
 
 export default function StudentDashboard() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this-week')
-  
   const [quickStats, setQuickStats] = useState({
     courses_completed: 0,
     courses_in_progress: 0,
@@ -53,10 +48,8 @@ export default function StudentDashboard() {
     study_hours: 0
   })
 
-  const [recentCourses, setRecentCourses] = useState([])
   const [recentActivities, setRecentActivities] = useState([])
-  const [upcomingSchedule, setUpcomingSchedule] = useState([])
-  const [assignments, setAssignments] = useState([])
+  const [myCourses, setMyCourses] = useState([])
 
   // Récupération des données
   useEffect(() => {
@@ -64,17 +57,11 @@ export default function StudentDashboard() {
     fetch('/api/student/stats')
       .then(res => res.json())
       .then(data => {
-        if (data.quick_stats) {
-          setQuickStats(data.quick_stats)
+        if (data.stats) {
+          setQuickStats(data.stats)
         }
       })
       .catch(error => console.error('Erreur stats étudiant:', error))
-
-    // Cours récents
-    fetch('/api/student/courses')
-      .then(res => res.json())
-      .then(data => setRecentCourses(data || []))
-      .catch(error => console.error('Erreur cours:', error))
 
     // Activités récentes
     fetch('/api/student/activities')
@@ -82,24 +69,18 @@ export default function StudentDashboard() {
       .then(data => setRecentActivities(data || []))
       .catch(error => console.error('Erreur activités:', error))
 
-    // Planning
-    fetch('/api/student/schedule')
+    // Mes cours
+    fetch('/api/student/courses')
       .then(res => res.json())
-      .then(data => setUpcomingSchedule(data || []))
-      .catch(error => console.error('Erreur planning:', error))
-
-    // Devoirs
-    fetch('/api/student/assignments')
-      .then(res => res.json())
-      .then(data => setAssignments(data || []))
-      .catch(error => console.error('Erreur devoirs:', error))
+      .then(data => setMyCourses(data || []))
+      .catch(error => console.error('Erreur cours:', error))
   }, [])
 
   const studentData = {
-    name: "Étudiant KLASSCI",
-    title: "Étudiant BTP",
+    name: "Lucas Martin",
+    role: "Étudiant BTP - 2ème année",
     avatar: null,
-    lastLogin: "Aujourd'hui à 08:00"
+    lastLogin: "Aujourd'hui à 08:30"
   }
 
   const statsData = [
@@ -107,17 +88,19 @@ export default function StudentDashboard() {
       title: "Cours Terminés",
       value: quickStats.courses_completed,
       trend: 'up',
-      change: '+2 vs mois dernier',
+      change: '+2 ce mois',
       color: 'green',
       icon: CheckCircle,
+      bgGradient: "from-green-50 to-green-100"
     },
     {
-      title: "En Cours",
+      title: "En Cours",  
       value: quickStats.courses_in_progress,
       trend: 'up',
-      change: '+1 nouveau',
+      change: '1 nouveau',
       color: 'blue',
       icon: BookOpen,
+      bgGradient: "from-blue-50 to-blue-100"
     },
     {
       title: "Moyenne Générale",
@@ -126,6 +109,7 @@ export default function StudentDashboard() {
       change: '+0.8 points',
       color: 'orange',
       icon: Star,
+      bgGradient: "from-orange-50 to-orange-100"
     },
     {
       title: "Heures d'Étude",
@@ -134,9 +118,9 @@ export default function StudentDashboard() {
       change: '+15h ce mois',
       color: 'purple',
       icon: Clock,
+      bgGradient: "from-purple-50 to-purple-100"
     }
   ]
-
 
   return (
     <LiquidGlassBackground variant="dark" className="klassci-dashboard">
@@ -166,10 +150,10 @@ export default function StudentDashboard() {
               </div>
               <div className="relative">
                 <Bell className="w-5 h-5 text-blue-300" />
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full"></div>
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
               </div>
               <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-sm font-bold">ES</span>
+                <span className="text-white text-sm font-bold">LM</span>
               </div>
             </div>
           </div>
@@ -194,14 +178,14 @@ export default function StudentDashboard() {
                   className="flex items-center gap-4 mb-4"
                 >
                   <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-600 rounded-3xl flex items-center justify-center shadow-2xl">
-                    <GraduationCap className="w-8 h-8 text-white" />
+                    <Sparkles className="w-8 h-8 text-white" />
                   </div>
                   <div>
                     <h1 className="text-4xl font-black text-white mb-2">
                       Dashboard Étudiant KLASSCI
                     </h1>
                     <p className="text-blue-200 text-lg">
-                      Bienvenue, continuez votre parcours de formation BTP
+                      Bonjour {studentData.name.split(' ')[0]}, continuez votre parcours d'apprentissage
                     </p>
                   </div>
                 </motion.div>
@@ -240,156 +224,93 @@ export default function StudentDashboard() {
         </motion.div>
 
         {/* Statistiques Liquid Glass */}
-        <LiquidGlassStatsGrid columns={4}>
-          {statsData.map((stat, index) => (
-            <LiquidGlassStatCard
-              key={stat.title}
-              title={stat.title}
-              value={stat.value}
-              trend={stat.trend as 'up' | 'down' | 'neutral'}
-              change={stat.change}
-              icon={<stat.icon className="w-6 h-6" />}
-              color={stat.color as 'blue' | 'green' | 'purple' | 'orange'}
-              delay={index * 0.1}
-            />
-          ))}
-        </LiquidGlassStatsGrid>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="mb-8"
+        >
+          <LiquidGlassStatsGrid columns={4}>
+            {statsData.map((stat, index) => (
+              <LiquidGlassStatCard
+                key={stat.title}
+                title={stat.title}
+                value={stat.value}
+                trend={stat.trend}
+                change={stat.change}
+                icon={stat.icon}
+                color={stat.color}
+                delay={index * 0.1}
+              />
+            ))}
+          </LiquidGlassStatsGrid>
+        </motion.div>
 
-        {/* Grille principale Liquid Glass */}
+        {/* Contenu principal */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Mes cours - Large */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="lg:col-span-2"
-          >
-            <LiquidGlassCard variant="default" className="h-full">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-gradient-to-r from-green-400/20 to-emerald-400/20 rounded-2xl flex items-center justify-center">
-                    <BookOpen className="w-5 h-5 text-green-300" />
-                  </div>
-                  <h2 className="text-xl font-black text-white">Mes Cours en Cours</h2>
+          {/* Mes cours */}
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+            >
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <BookOpen className="w-6 h-6 text-green-400" />
+                    Mes Cours en Cours
+                  </h3>
+                  <Link href="/courses">
+                    <LiquidGlassButton variant="secondary" size="sm">
+                      <span>Voir tous</span>
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </LiquidGlassButton>
+                  </Link>
                 </div>
-                <Link href="/courses">
-                  <LiquidGlassButton variant="ghost" size="sm">
-                    <Eye className="w-4 h-4 mr-2" />
-                    Voir tout
-                  </LiquidGlassButton>
-                </Link>
-              </div>
-              <div className="space-y-4">
-                {recentCourses.length === 0 ? (
-                  <div className="text-center py-12">
-                    <BookOpen className="w-16 h-16 text-blue-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-white mb-2">Aucun cours en cours</h3>
-                    <p className="text-blue-200">Vos cours actifs apparaîtront ici</p>
-                  </div>
-                ) : (
-                  recentCourses.slice(0, 4).map((course, index) => (
-                    <motion.div
-                      key={course.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: index * 0.1 }}
-                      className="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
-                    >
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
-                            <BookOpen className="w-6 h-6 text-white" />
-                          </div>
-                          <div>
-                            <h4 className="text-lg font-semibold text-white">{course.title}</h4>
-                            <p className="text-blue-200 text-sm">
-                              Par {course.instructor} • {course.completed_lessons || 0}/{course.total_lessons || 0} leçons
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {course.grade && (
-                            <div className="px-2 py-1 bg-green-400/20 text-green-300 rounded-full text-xs font-medium">
-                              {course.grade}/20
+                <div className="space-y-3">
+                  {myCourses.length === 0 ? (
+                    <div className="text-center py-6">
+                      <BookOpen className="w-12 h-12 text-blue-300 mx-auto mb-3" />
+                      <p className="text-white font-medium">Aucun cours en cours</p>
+                      <p className="text-sm text-blue-200">Inscrivez-vous à vos premiers cours</p>
+                    </div>
+                  ) : (
+                    myCourses.slice(0, 4).map((course, index) => (
+                      <motion.div
+                        key={course.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.7 + (index * 0.1) }}
+                        className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:bg-white/10 transition-all duration-300"
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                              <BookOpen className="w-5 h-5 text-white" />
                             </div>
-                          )}
-                          <div className="px-2 py-1 bg-blue-400/20 text-blue-300 rounded-full text-xs font-medium">
-                            {course.category}
+                            <div>
+                              <h4 className="font-semibold text-white">{course.title}</h4>
+                              <p className="text-sm text-blue-200">Par {course.instructor}</p>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div className="mb-3">
-                        <div className="flex justify-between text-sm text-blue-200 mb-2">
-                          <span>Progression</span>
-                          <span className="font-semibold">{course.progress || 0}%</span>
+                          <div className="flex space-x-2">
+                            <button className="p-2 bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition-colors">
+                              <Play className="w-4 h-4" />
+                            </button>
+                            <button className="p-2 bg-gray-500/20 text-gray-300 rounded-lg hover:bg-gray-500/30 transition-colors">
+                              <Eye className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                         <div className="w-full bg-white/10 rounded-full h-2">
                           <div 
-                            className="bg-gradient-to-r from-green-400 to-emerald-400 h-2 rounded-full transition-all duration-300"
+                            className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-500"
                             style={{ width: `${course.progress || 0}%` }}
                           />
                         </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium text-blue-200">Prochaine session:</p>
-                          <p className="font-semibold text-white">{course.next_session || 'À planifier'}</p>
-                        </div>
-                        <div className="flex space-x-2">
-                          <LiquidGlassButton variant="ghost" size="sm">
-                            <Play className="w-4 h-4" />
-                          </LiquidGlassButton>
-                          <LiquidGlassButton variant="ghost" size="sm">
-                            <FileText className="w-4 h-4" />
-                          </LiquidGlassButton>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))
-                )}
-              </div>
-            </LiquidGlassCard>
-          </motion.div>
-
-          {/* Colonne latérale */}
-          <div className="space-y-8">
-            {/* Activités récentes */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-            >
-              <LiquidGlassCard variant="default">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-400/20 to-violet-400/20 rounded-2xl flex items-center justify-center">
-                      <Activity className="w-5 h-5 text-purple-300" />
-                    </div>
-                    <h2 className="text-lg font-black text-white">Activités Récentes</h2>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  {recentActivities.length === 0 ? (
-                    <div className="text-center py-6">
-                      <Activity className="w-12 h-12 text-blue-300 mx-auto mb-3" />
-                      <p className="text-white font-medium">Aucune activité récente</p>
-                      <p className="text-sm text-blue-200">Vos activités apparaîtront ici</p>
-                    </div>
-                  ) : (
-                    recentActivities.slice(0, 4).map((activity, index) => (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.4, delay: index * 0.1 }}
-                        className="flex items-center space-x-3 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
-                      >
-                        <div className="w-8 h-8 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-lg flex items-center justify-center">
-                          <Zap className="w-4 h-4 text-blue-300" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-white font-medium">{activity.title}</p>
-                          <p className="text-blue-200 text-sm">{activity.created_at}</p>
+                        <div className="mt-2 text-sm text-blue-200">
+                          Progression: {course.progress || 0}%
                         </div>
                       </motion.div>
                     ))
@@ -397,89 +318,51 @@ export default function StudentDashboard() {
                 </div>
               </LiquidGlassCard>
             </motion.div>
+          </div>
 
-            {/* Planning */}
+          {/* Sidebar - Activités récentes */}
+          <div>
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              <LiquidGlassCard variant="default">
-                <div className="flex items-center space-x-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-2xl flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-blue-300" />
-                  </div>
-                  <h2 className="text-lg font-black text-white">Planning Aujourd'hui</h2>
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <Activity className="w-6 h-6 text-green-400" />
+                    Activités Récentes
+                  </h3>
                 </div>
                 <div className="space-y-3">
-                  {upcomingSchedule.length === 0 ? (
+                  {recentActivities.length === 0 ? (
                     <div className="text-center py-6">
-                      <Calendar className="w-12 h-12 text-blue-300 mx-auto mb-3" />
-                      <p className="text-white font-medium">Aucun cours aujourd'hui</p>
-                      <p className="text-sm text-blue-200">Profitez de votre temps libre</p>
+                      <Activity className="w-12 h-12 text-blue-300 mx-auto mb-3" />
+                      <p className="text-white font-medium">Aucune activité récente</p>
+                      <p className="text-sm text-blue-200">Vos activités récentes apparaîtront ici</p>
                     </div>
                   ) : (
-                    upcomingSchedule.slice(0, 3).map((event, index) => (
-                      <div key={index} className="p-3 bg-white/5 rounded-xl">
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="text-white font-medium">{event.title}</p>
-                            <p className="text-blue-200 text-sm">{event.time}</p>
+                    recentActivities.slice(0, 5).map((activity, index) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.8 + (index * 0.1) }}
+                        className="bg-white/5 backdrop-blur-sm rounded-xl p-3 border border-white/10"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <CheckCircle className="w-4 h-4 text-white" />
                           </div>
-                          <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            event.type === 'course' ? 'bg-green-400/20 text-green-300' :
-                            event.type === 'exam' ? 'bg-red-400/20 text-red-300' :
-                            'bg-blue-400/20 text-blue-300'
-                          }`}>
-                            {event.type === 'course' ? 'Cours' : 
-                             event.type === 'exam' ? 'Examen' : 'Autre'}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white text-sm font-medium">{activity.title}</p>
+                            <p className="text-blue-200 text-xs">{activity.course}</p>
+                            <p className="text-blue-300 text-xs mt-1">{activity.time}</p>
                           </div>
                         </div>
-                      </div>
+                      </motion.div>
                     ))
                   )}
-                </div>
-              </LiquidGlassCard>
-            </motion.div>
-
-            {/* Actions rapides */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-            >
-              <LiquidGlassCard variant="default">
-                <div className="flex items-center space-x-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-r from-orange-400/20 to-amber-400/20 rounded-2xl flex items-center justify-center">
-                    <Zap className="w-5 h-5 text-orange-300" />
-                  </div>
-                  <h2 className="text-lg font-black text-white">Actions Rapides</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <Link href="/messaging">
-                    <div className="p-4 bg-gradient-to-r from-green-400/10 to-green-600/10 rounded-2xl hover:from-green-400/20 hover:to-green-600/20 transition-all cursor-pointer group">
-                      <MessageSquare className="w-8 h-8 text-green-300 mb-2 group-hover:scale-110 transition-transform" />
-                      <p className="text-white font-semibold">Messages</p>
-                    </div>
-                  </Link>
-                  <Link href="/calendar">
-                    <div className="p-4 bg-gradient-to-r from-blue-400/10 to-blue-600/10 rounded-2xl hover:from-blue-400/20 hover:to-blue-600/20 transition-all cursor-pointer group">
-                      <Calendar className="w-8 h-8 text-blue-300 mb-2 group-hover:scale-110 transition-transform" />
-                      <p className="text-white font-semibold">Planning</p>
-                    </div>
-                  </Link>
-                  <Link href="/activities/assignments">
-                    <div className="p-4 bg-gradient-to-r from-orange-400/10 to-orange-600/10 rounded-2xl hover:from-orange-400/20 hover:to-orange-600/20 transition-all cursor-pointer group">
-                      <FileText className="w-8 h-8 text-orange-300 mb-2 group-hover:scale-110 transition-transform" />
-                      <p className="text-white font-semibold">Devoirs</p>
-                    </div>
-                  </Link>
-                  <Link href="/activities/grades">
-                    <div className="p-4 bg-gradient-to-r from-purple-400/10 to-purple-600/10 rounded-2xl hover:from-purple-400/20 hover:to-purple-600/20 transition-all cursor-pointer group">
-                      <Award className="w-8 h-8 text-purple-300 mb-2 group-hover:scale-110 transition-transform" />
-                      <p className="text-white font-semibold">Mes notes</p>
-                    </div>
-                  </Link>
                 </div>
               </LiquidGlassCard>
             </motion.div>

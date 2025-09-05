@@ -24,13 +24,15 @@ import {
   X
 } from 'lucide-react'
 import {
-  KlassciCard,
-  KlassciModal,
-  KlassciInputField,
-  KlassciSelectField,
-  KlassciTextareaField,
-  KlassciButton
-} from '@/components/ui'
+  LiquidGlassBackground,
+  LiquidGlassCard,
+  LiquidGlassButton,
+  LiquidGlassInput,
+  LiquidGlassSelect,
+  FloatingOrbe,
+  LiquidGlassStatCard,
+  LiquidGlassStatsGrid
+} from '@/components/ui/LiquidGlass'
 
 interface VideoSession {
   id: number
@@ -61,6 +63,12 @@ export default function SchedulePage() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
   const [sessions, setSessions] = useState<VideoSession[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [stats, setStats] = useState({
+    scheduled: 0,
+    live: 0,
+    completed: 0,
+    total_participants: 0
+  })
 
   const [newSession, setNewSession] = useState({
     title: '',
@@ -77,17 +85,22 @@ export default function SchedulePage() {
     requirements: ['']
   })
 
-  // Simule le chargement des données depuis l'API
+  // Récupération des données
   useEffect(() => {
     const loadSessions = async () => {
       setIsLoading(true)
       try {
-        // Ici on ferait un appel API : const response = await fetch('/api/videoconferences')
-        // const data = await response.json()
-        // setSessions(data.sessions || [])
-        
-        // Pour l'instant, on initialise avec un tableau vide (pas de mock)
-        setSessions([])
+        // Stats vidéoconférences
+        const statsResponse = await fetch('/api/videoconference/stats')
+        const statsData = await statsResponse.json()
+        if (statsData.stats) {
+          setStats(statsData.stats)
+        }
+
+        // Sessions
+        const sessionsResponse = await fetch('/api/videoconference/sessions')
+        const sessionsData = await sessionsResponse.json()
+        setSessions(sessionsData || [])
       } catch (error) {
         console.error('Erreur lors du chargement des sessions:', error)
         setSessions([])
@@ -123,9 +136,9 @@ export default function SchedulePage() {
 
   const filteredSessions = sessions.filter(session => {
     const matchesSearch = 
-      session.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      session.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      session.instructor.toLowerCase().includes(searchTerm.toLowerCase())
+      session.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      session.course?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      session.instructor?.toLowerCase().includes(searchTerm.toLowerCase())
     
     const matchesFilter = 
       selectedFilter === 'all' || session.status === selectedFilter
@@ -133,41 +146,59 @@ export default function SchedulePage() {
     return matchesSearch && matchesFilter
   })
 
-  const getStatusConfig = (status: string) => {
-    switch (status) {
-      case 'scheduled':
-        return { color: 'text-[#0453cb]', bg: 'bg-[#0453cb]/10', label: 'Programmée' }
-      case 'live':
-        return { color: 'text-[#10b981]', bg: 'bg-[#10b981]/10', label: 'En cours' }
-      case 'completed':
-        return { color: 'text-[#6b7280]', bg: 'bg-[#6b7280]/10', label: 'Terminée' }
-      case 'cancelled':
-        return { color: 'text-[#ef4444]', bg: 'bg-[#ef4444]/10', label: 'Annulée' }
-      default:
-        return { color: 'text-[#6b7280]', bg: 'bg-[#6b7280]/10', label: status }
+  const statsData = [
+    {
+      title: "Sessions Programmées",
+      value: stats.scheduled,
+      trend: 'up' as const,
+      change: '+2 cette semaine',
+      color: 'blue' as const,
+      icon: Calendar,
+      bgGradient: "from-blue-50 to-blue-100"
+    },
+    {
+      title: "En Cours",  
+      value: stats.live,
+      trend: 'up' as const,
+      change: 'Actuellement actives',
+      color: 'green' as const,
+      icon: Play,
+      bgGradient: "from-green-50 to-green-100"
+    },
+    {
+      title: "Terminées",
+      value: stats.completed,
+      trend: 'up' as const, 
+      change: '+5 ce mois',
+      color: 'purple' as const,
+      icon: Eye,
+      bgGradient: "from-purple-50 to-purple-100"
+    },
+    {
+      title: "Total Participants",
+      value: stats.total_participants,
+      trend: 'up' as const,
+      change: '+12 inscrits',
+      color: 'orange' as const,
+      icon: Users,
+      bgGradient: "from-orange-50 to-orange-100"
     }
-  }
-
-  const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  }
+  ]
 
   const createSession = async () => {
     try {
-      // Ici on ferait l'appel API pour créer la session
-      // const response = await fetch('/api/videoconferences', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(newSession)
-      // })
+      const response = await fetch('/api/videoconference/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSession)
+      })
       
-      console.log('Creating session:', newSession)
-      setIsCreateModalOpen(false)
+      if (response.ok) {
+        console.log('Session créée avec succès')
+        setIsCreateModalOpen(false)
+        // Recharger les sessions
+        // loadSessions()
+      }
       
       // Reset form
       setNewSession({
@@ -184,513 +215,455 @@ export default function SchedulePage() {
         agenda: [''],
         requirements: ['']
       })
-      
-      // Recharger la liste des sessions
-      // loadSessions()
     } catch (error) {
       console.error('Erreur lors de la création de la session:', error)
     }
   }
 
-  const addAgendaItem = () => {
-    setNewSession(prev => ({
-      ...prev,
-      agenda: [...prev.agenda, '']
-    }))
-  }
-
-  const updateAgendaItem = (index: number, value: string) => {
-    setNewSession(prev => ({
-      ...prev,
-      agenda: prev.agenda.map((item, i) => i === index ? value : item)
-    }))
-  }
-
-  const removeAgendaItem = (index: number) => {
-    if (newSession.agenda.length > 1) {
-      setNewSession(prev => ({
-        ...prev,
-        agenda: prev.agenda.filter((_, i) => i !== index)
-      }))
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-[#f1f5f9]">
-      {/* Navigation Header */}
-      <div className="bg-[#ffffff] border-b border-[#0453cb]/10 sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center gap-6">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center space-x-4">
-                <Link href="/dashboard/teacher">
-                  <button className="p-2 hover:bg-[#0453cb]/5 rounded-xl transition-colors duration-300">
-                    <ArrowLeft className="w-6 h-6 text-[#6b7280]" />
-                  </button>
-                </Link>
-                <div>
-                  <h1 className="text-4xl font-black text-[#111827] mb-1 flex items-center gap-3">
-                    <Video className="w-8 h-8 text-[#0453cb]" />
-                    Visioconférences KLASSCI
-                  </h1>
-                  <p className="text-lg text-[#6b7280] font-medium">
-                    Planifiez et gérez vos sessions de formation à distance
-                  </p>
+    <LiquidGlassBackground variant="dark" className="klassci-dashboard">
+      {/* Floating Orbes for ambient effect */}
+      <FloatingOrbe size="lg" position="top-right" color="blue" delay={0} />
+      <FloatingOrbe size="md" position="bottom-left" color="indigo" delay={1} />
+      <FloatingOrbe size="sm" position="center" color="purple" delay={2} />
+      
+      {/* Liquid Glass Navbar */}
+      <div className="relative z-20">
+        <LiquidGlassCard variant="compact" opacity={5} blur="xl" className="m-6 mb-0">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Link href="/dashboard/teacher" className="p-2 hover:bg-white/10 rounded-xl transition-colors duration-300">
+                <ArrowLeft className="w-6 h-6 text-blue-300" />
+              </Link>
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <Video className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-black text-white">
+                  KLASSCI Visio
+                </h1>
+                <p className="text-blue-200 text-sm">Planification Vidéoconférence</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <Search className="w-5 h-5 text-blue-300" />
+              </div>
+              <div className="relative">
+                <Bell className="w-5 h-5 text-blue-300" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+              </div>
+              <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm font-bold">KV</span>
+              </div>
+            </div>
+          </div>
+        </LiquidGlassCard>
+      </div>
+
+      <div className="container mx-auto px-6 py-4">
+        {/* Header Liquid Glass */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="mb-8"
+        >
+          <LiquidGlassCard variant="large" opacity={8} className="text-center">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex-1 text-left">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="flex items-center gap-4 mb-4"
+                >
+                  <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-4xl font-black text-white mb-2">
+                      Visioconférences KLASSCI
+                    </h1>
+                    <p className="text-blue-200 text-lg">
+                      Planifiez et gérez vos sessions de formation à distance
+                    </p>
+                  </div>
+                </motion.div>
+              </div>
+              
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="flex flex-wrap gap-3 lg:flex-shrink-0"
+              >
+                <LiquidGlassButton
+                  variant="primary"
+                  size="lg"
+                  onClick={() => setIsCreateModalOpen(true)}
+                >
+                  <Plus className="w-5 h-5 mr-2" />
+                  Planifier session
+                </LiquidGlassButton>
+                <LiquidGlassButton variant="secondary">
+                  <Settings className="w-5 h-5 mr-2" />
+                  Paramètres
+                </LiquidGlassButton>
+                <LiquidGlassButton variant="secondary">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Planning
+                </LiquidGlassButton>
+              </motion.div>
+            </div>
+          </LiquidGlassCard>
+        </motion.div>
+
+        {/* Statistiques Liquid Glass */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="mb-8"
+        >
+          <LiquidGlassStatsGrid columns={4}>
+            {statsData.map((stat, index) => (
+              <LiquidGlassStatCard
+                key={stat.title}
+                title={stat.title}
+                value={stat.value}
+                trend={stat.trend}
+                change={stat.change}
+                icon={stat.icon}
+                color={stat.color}
+                delay={index * 0.1}
+              />
+            ))}
+          </LiquidGlassStatsGrid>
+        </motion.div>
+
+        {/* Filtres Liquid Glass */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.5 }}
+          className="mb-8"
+        >
+          <LiquidGlassCard variant="default">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="flex flex-col md:flex-row gap-4 flex-1 w-full">
+                {/* Search */}
+                <div className="flex-1">
+                  <LiquidGlassInput
+                    placeholder="Rechercher une session..."
+                    icon={<Search className="w-5 h-5" />}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+
+                {/* Filter */}
+                <div className="min-w-[200px]">
+                  <LiquidGlassSelect
+                    placeholder="Filtrer par statut"
+                    value={selectedFilter}
+                    onChange={(e) => setSelectedFilter(e.target.value)}
+                    options={filterOptions}
+                    icon={<Filter className="w-5 h-5" />}
+                  />
                 </div>
               </div>
             </div>
-            
-            <div className="flex flex-wrap gap-3 lg:flex-shrink-0">
-              <KlassciButton
-                variant="primary"
-                startContent={<Plus className="w-4 h-4" />}
-                onClick={() => setIsCreateModalOpen(true)}
-              >
-                Planifier session
-              </KlassciButton>
-              <KlassciButton
-                variant="secondary"
-                startContent={<Settings className="w-4 h-4" />}
-              >
-                Paramètres
-              </KlassciButton>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="container mx-auto px-6 py-8">
-        {/* Search and Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8"
-        >
-          <KlassciCard
-            title="Recherche et Filtres"
-            icon={<Search className="w-5 h-5" />}
-          >
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="flex-1">
-                <KlassciInputField
-                  label="Rechercher une session"
-                  type="text"
-                  placeholder="Titre, cours, instructeur..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  startContent={<Search className="w-4 h-4" />}
-                />
-              </div>
-              
-              <div className="min-w-[200px]">
-                <KlassciSelectField
-                  label="Filtrer par statut"
-                  placeholder="Tous les statuts"
-                  value={selectedFilter}
-                  onChange={(value) => setSelectedFilter(value)}
-                  options={filterOptions}
-                />
-              </div>
-            </div>
-          </KlassciCard>
+          </LiquidGlassCard>
         </motion.div>
 
-        {/* Stats Cards */}
+        {/* Résultats */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="mb-6"
         >
-          <div className="bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <Calendar className="w-8 h-8" />
-              <span className="text-2xl font-black">
-                {sessions.filter(s => s.status === 'scheduled').length}
-              </span>
-            </div>
-            <div className="text-sm opacity-90 font-medium">Programmées</div>
-          </div>
-          
-          <div className="bg-gradient-to-r from-[#10b981] to-[#059669] rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <Play className="w-8 h-8" />
-              <span className="text-2xl font-black">
-                {sessions.filter(s => s.status === 'live').length}
-              </span>
-            </div>
-            <div className="text-sm opacity-90 font-medium">En cours</div>
-          </div>
-          
-          <div className="bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <Users className="w-8 h-8" />
-              <span className="text-2xl font-black">
-                {sessions.reduce((acc, s) => acc + s.registeredParticipants, 0)}
-              </span>
-            </div>
-            <div className="text-sm opacity-90 font-medium">Participants</div>
-          </div>
-          
-          <div className="bg-gradient-to-r from-[#06b6d4] to-[#0891b2] rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <Eye className="w-8 h-8" />
-              <span className="text-2xl font-black">
-                {sessions.filter(s => s.status === 'completed').length}
-              </span>
-            </div>
-            <div className="text-sm opacity-90 font-medium">Terminées</div>
-          </div>
+          <p className="text-blue-200 font-medium">
+            <span className="font-bold">{filteredSessions.length}</span> session{filteredSessions.length > 1 ? 's' : ''} trouvée{filteredSessions.length > 1 ? 's' : ''}
+            {searchTerm && <span> pour "{searchTerm}"</span>}
+          </p>
         </motion.div>
 
         {/* Sessions List */}
-        {isLoading ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 border-4 border-[#0453cb] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-[#6b7280] font-medium">Chargement des sessions...</p>
-          </div>
-        ) : filteredSessions.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center py-16"
-          >
-            <KlassciCard>
-              <div className="flex flex-col items-center">
-                <div className="w-24 h-24 bg-[#0453cb]/10 rounded-full flex items-center justify-center mb-6">
-                  <Video className="w-12 h-12 text-[#0453cb]" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Sessions */}
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.7 }}
+            >
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <Video className="w-6 h-6 text-purple-400" />
+                    Sessions Programmées
+                  </h3>
+                  <LiquidGlassButton variant="secondary" size="sm">
+                    <span>Voir toutes</span>
+                    <ArrowLeft className="w-4 h-4 ml-1 rotate-180" />
+                  </LiquidGlassButton>
                 </div>
-                <h3 className="text-2xl font-bold text-[#111827] mb-4">
-                  {sessions.length === 0 ? 'Aucune session planifiée' : 'Aucune session trouvée'}
-                </h3>
-                <p className="text-[#6b7280] mb-8 max-w-md font-medium">
-                  {sessions.length === 0 
-                    ? 'Commencez par planifier votre première session de visioconférence pour vos étudiants.' 
-                    : 'Essayez de modifier vos critères de recherche ou planifiez une nouvelle session.'
-                  }
-                </p>
-                <KlassciButton
-                  variant="primary"
-                  startContent={<Plus className="w-4 h-4" />}
-                  onClick={() => setIsCreateModalOpen(true)}
-                >
-                  Planifier une session
-                </KlassciButton>
-              </div>
-            </KlassciCard>
-          </motion.div>
-        ) : (
-          <div className="space-y-6">
-            {filteredSessions.map((session, index) => (
-              <motion.div
-                key={session.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-              >
-                <KlassciCard>
-                  <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-4 mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-r from-[#0453cb] to-[#1b64d4] rounded-2xl flex items-center justify-center">
-                          <Video className="w-8 h-8 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="text-2xl font-bold text-[#111827] mb-1">{session.title}</h3>
-                          <p className="text-[#6b7280] font-medium">{session.course} • {session.instructor}</p>
-                        </div>
+                <div className="space-y-4">
+                  {isLoading ? (
+                    <div className="text-center py-8">
+                      <div className="w-12 h-12 border-4 border-purple-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                      <p className="text-blue-200">Chargement des sessions...</p>
+                    </div>
+                  ) : filteredSessions.length === 0 ? (
+                    <div className="text-center py-6">
+                      <Video className="w-12 h-12 text-blue-300 mx-auto mb-3" />
+                      <p className="text-white font-medium">Aucune session programmée</p>
+                      <p className="text-sm text-blue-200">Planifiez votre première session de visioconférence</p>
+                      <div className="mt-4">
+                        <LiquidGlassButton
+                          variant="primary"
+                          onClick={() => setIsCreateModalOpen(true)}
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          Planifier session
+                        </LiquidGlassButton>
                       </div>
-                      
-                      <p className="text-[#6b7280] mb-6 font-medium">{session.description}</p>
-                      
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                        <div className="flex items-center gap-3">
-                          <Calendar className="w-5 h-5 text-[#0453cb]" />
-                          <div>
-                            <div className="font-semibold text-sm text-[#111827]">Date</div>
-                            <div className="text-sm text-[#6b7280]">{formatDate(session.date)}</div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-3">
-                          <Clock className="w-5 h-5 text-[#0453cb]" />
-                          <div>
-                            <div className="font-semibold text-sm text-[#111827]">Heure</div>
-                            <div className="text-sm text-[#6b7280]">{session.time}</div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-3">
-                          <Users className="w-5 h-5 text-[#0453cb]" />
-                          <div>
-                            <div className="font-semibold text-sm text-[#111827]">Participants</div>
-                            <div className="text-sm text-[#6b7280]">
-                              {session.registeredParticipants}/{session.maxParticipants}
+                    </div>
+                  ) : (
+                    filteredSessions.slice(0, 4).map((session, index) => (
+                      <motion.div
+                        key={session.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.8 + (index * 0.1) }}
+                        className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:bg-white/10 transition-all duration-300"
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                              <Video className="w-6 h-6 text-white" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-white">{session.title}</h4>
+                              <p className="text-sm text-blue-200">{session.course}</p>
                             </div>
                           </div>
+                          <div className="flex items-center space-x-2">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              session.status === 'scheduled' ? 'bg-blue-500/20 text-blue-300' :
+                              session.status === 'live' ? 'bg-green-500/20 text-green-300' :
+                              session.status === 'completed' ? 'bg-purple-500/20 text-purple-300' :
+                              'bg-red-500/20 text-red-300'
+                            }`}>
+                              {session.status === 'scheduled' ? 'Programmée' :
+                               session.status === 'live' ? 'En cours' :
+                               session.status === 'completed' ? 'Terminée' : 'Annulée'}
+                            </span>
+                          </div>
                         </div>
                         
-                        <div className="flex items-center gap-3">
-                          <Clock className="w-5 h-5 text-[#0453cb]" />
-                          <div>
-                            <div className="font-semibold text-sm text-[#111827]">Durée</div>
-                            <div className="text-sm text-[#6b7280]">{session.duration} min</div>
+                        <div className="flex items-center justify-between text-sm text-blue-200 mb-3">
+                          <div className="flex items-center space-x-4">
+                            <div className="flex items-center space-x-1">
+                              <Calendar className="w-4 h-4" />
+                              <span>{session.date}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Clock className="w-4 h-4" />
+                              <span>{session.time}</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Users className="w-4 h-4" />
+                              <span>{session.registeredParticipants}/{session.maxParticipants}</span>
+                            </div>
+                          </div>
+                          <div className="flex space-x-2">
+                            {session.status === 'live' && (
+                              <Link href={`/videoconference/live/${session.id}`}>
+                                <button className="p-2 bg-green-500/20 text-green-300 rounded-lg hover:bg-green-500/30 transition-colors">
+                                  <Play className="w-4 h-4" />
+                                </button>
+                              </Link>
+                            )}
+                            <button 
+                              onClick={() => {
+                                setSelectedSession(session)
+                                setIsDetailsModalOpen(true)
+                              }}
+                              className="p-2 bg-purple-500/20 text-purple-300 rounded-lg hover:bg-purple-500/30 transition-colors"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button className="p-2 bg-gray-500/20 text-gray-300 rounded-lg hover:bg-gray-500/30 transition-colors">
+                              <Copy className="w-4 h-4" />
+                            </button>
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-3">
-                        <div className={`px-3 py-1 rounded-full ${getStatusConfig(session.status).bg} ${getStatusConfig(session.status).color} font-semibold text-sm`}>
-                          {getStatusConfig(session.status).label}
+                        
+                        <div className="text-sm text-blue-200">
+                          <p>{session.description}</p>
                         </div>
-                        <div className="px-3 py-1 rounded-full bg-[#0453cb]/10 text-[#0453cb] font-semibold text-sm">
-                          {platforms.find(p => p.value === session.platform)?.label}
-                        </div>
-                        {session.isRecorded && (
-                          <div className="px-3 py-1 rounded-full bg-[#10b981]/10 text-[#10b981] font-semibold text-sm">
-                            Enregistré
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-2 lg:flex-shrink-0">
-                      {session.status === 'live' && (
-                        <Link href={`/videoconference/live/${session.id}`}>
-                          <KlassciButton
-                            variant="success"
-                            startContent={<Play className="w-4 h-4" />}
-                          >
-                            Rejoindre
-                          </KlassciButton>
-                        </Link>
-                      )}
-                      
-                      <KlassciButton
-                        variant="secondary"
-                        startContent={<Eye className="w-4 h-4" />}
-                        onClick={() => {
-                          setSelectedSession(session)
-                          setIsDetailsModalOpen(true)
-                        }}
-                      >
-                        Détails
-                      </KlassciButton>
-                      
-                      <KlassciButton
-                        variant="secondary"
-                        startContent={<Copy className="w-4 h-4" />}
-                      >
-                        Lien
-                      </KlassciButton>
-                    </div>
-                  </div>
-                </KlassciCard>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Create Session Modal */}
-      <KlassciModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        title="Planifier une nouvelle session"
-        subtitle="Créez une session de visioconférence pour vos étudiants"
-        variant="form"
-        size="lg"
-        icon={<Plus className="w-5 h-5" />}
-        actions={[
-          {
-            label: "Annuler",
-            variant: "secondary",
-            onClick: () => setIsCreateModalOpen(false)
-          },
-          {
-            label: "Planifier",
-            variant: "primary",
-            onClick: createSession,
-            disabled: !newSession.title || !newSession.date || !newSession.time
-          }
-        ]}
-      >
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <KlassciInputField
-              label="Titre de la session"
-              type="text"
-              placeholder="Ex: Introduction aux fondations"
-              value={newSession.title}
-              onChange={(e) => setNewSession(prev => ({ ...prev, title: e.target.value }))}
-              required
-            />
-            
-            <KlassciSelectField
-              label="Cours associé"
-              placeholder="Sélectionner un cours"
-              value={newSession.course}
-              onChange={(value) => setNewSession(prev => ({ ...prev, course: value }))}
-              options={courseOptions}
-              required
-            />
-          </div>
-
-          <KlassciTextareaField
-            label="Description"
-            placeholder="Décrivez le contenu de la session..."
-            value={newSession.description}
-            onChange={(e) => setNewSession(prev => ({ ...prev, description: e.target.value }))}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <KlassciInputField
-              label="Date"
-              type="date"
-              value={newSession.date}
-              onChange={(e) => setNewSession(prev => ({ ...prev, date: e.target.value }))}
-              required
-            />
-            
-            <KlassciInputField
-              label="Heure"
-              type="time"
-              value={newSession.time}
-              onChange={(e) => setNewSession(prev => ({ ...prev, time: e.target.value }))}
-              required
-            />
-            
-            <KlassciInputField
-              label="Durée (minutes)"
-              type="number"
-              value={newSession.duration.toString()}
-              onChange={(e) => setNewSession(prev => ({ ...prev, duration: parseInt(e.target.value) || 60 }))}
-              min={15}
-              max={300}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <KlassciSelectField
-              label="Plateforme"
-              value={newSession.platform}
-              onChange={(value) => setNewSession(prev => ({ ...prev, platform: value as any }))}
-              options={platforms}
-            />
-            
-            <KlassciInputField
-              label="Participants max"
-              type="number"
-              value={newSession.maxParticipants.toString()}
-              onChange={(e) => setNewSession(prev => ({ ...prev, maxParticipants: parseInt(e.target.value) || 30 }))}
-              min={1}
-              max={500}
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-[#111827] mb-3">Ordre du jour</label>
-            <div className="space-y-3">
-              {newSession.agenda.map((item, index) => (
-                <div key={index} className="flex gap-3">
-                  <KlassciInputField
-                    placeholder={`Point ${index + 1}`}
-                    value={item}
-                    onChange={(e) => updateAgendaItem(index, e.target.value)}
-                    className="flex-1"
-                  />
-                  {newSession.agenda.length > 1 && (
-                    <button
-                      onClick={() => removeAgendaItem(index)}
-                      className="p-3 text-[#ef4444] hover:bg-[#ef4444]/10 rounded-xl transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      </motion.div>
+                    ))
                   )}
                 </div>
-              ))}
-              <KlassciButton
-                variant="secondary"
-                startContent={<Plus className="w-4 h-4" />}
-                onClick={addAgendaItem}
-                className="w-fit"
-              >
-                Ajouter un point
-              </KlassciButton>
-            </div>
+              </LiquidGlassCard>
+            </motion.div>
+          </div>
+
+          {/* Sidebar - Plateformes et actions */}
+          <div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+            >
+              <LiquidGlassCard variant="default" className="h-full">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-black text-white flex items-center gap-3">
+                    <Settings className="w-6 h-6 text-purple-400" />
+                    Actions Rapides
+                  </h3>
+                </div>
+                <div className="space-y-4">
+                  {/* Actions rapides */}
+                  <div className="space-y-3">
+                    <LiquidGlassButton 
+                      variant="primary" 
+                      className="w-full"
+                      onClick={() => setIsCreateModalOpen(true)}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Planifier session
+                    </LiquidGlassButton>
+                    <LiquidGlassButton variant="secondary" className="w-full">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Voir planning
+                    </LiquidGlassButton>
+                    <LiquidGlassButton variant="secondary" className="w-full">
+                      <Settings className="w-4 h-4 mr-2" />
+                      Paramètres
+                    </LiquidGlassButton>
+                  </div>
+                  
+                  {/* Plateformes */}
+                  <div className="pt-4 border-t border-white/10">
+                    <h4 className="text-lg font-bold text-white mb-4">Plateformes Disponibles</h4>
+                    <div className="space-y-2">
+                      {platforms.map((platform, index) => (
+                        <motion.div
+                          key={platform.value}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.6, delay: 0.9 + (index * 0.1) }}
+                          className="p-3 bg-white/5 rounded-xl border border-white/10 hover:bg-white/10 transition-all duration-300"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium text-blue-200">{platform.label}</span>
+                            <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                              <Video className="w-4 h-4 text-purple-400" />
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassCard>
+            </motion.div>
           </div>
         </div>
-      </KlassciModal>
+      </div>
 
-      {/* Session Details Modal */}
-      <KlassciModal
-        isOpen={isDetailsModalOpen}
-        onClose={() => setIsDetailsModalOpen(false)}
-        title={selectedSession?.title || 'Détails de la session'}
-        subtitle={selectedSession ? `${selectedSession.course} • ${selectedSession.instructor}` : ''}
-        variant="info"
-        size="lg"
-        icon={<Eye className="w-5 h-5" />}
-        actions={[
-          {
-            label: "Fermer",
-            variant: "primary",
-            onClick: () => setIsDetailsModalOpen(false)
-          }
-        ]}
-      >
-        {selectedSession && (
-          <div className="space-y-6">
-            <div className="bg-[#0453cb]/5 border border-[#0453cb]/10 p-4 rounded-xl">
-              <p className="text-[#6b7280] mb-2 font-medium">{selectedSession.description}</p>
-            </div>
-
-            {selectedSession.agenda.length > 0 && (
-              <div>
-                <h4 className="font-bold text-[#111827] mb-3">Ordre du jour</h4>
-                <ul className="space-y-2">
-                  {selectedSession.agenda.map((item, index) => (
-                    <li key={index} className="flex items-center gap-3">
-                      <div className="w-6 h-6 bg-[#0453cb] text-white rounded-full flex items-center justify-center text-xs font-bold">
-                        {index + 1}
-                      </div>
-                      <span className="text-[#6b7280] font-medium">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+      {/* Simple Modal pour création rapide */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsCreateModalOpen(false)}></div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="relative z-10 w-full max-w-2xl"
+          >
+            <LiquidGlassCard variant="default">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <Plus className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-black text-white mb-2">Planifier une Session</h2>
+                <p className="text-blue-200">Créez une nouvelle session de visioconférence</p>
               </div>
-            )}
+              
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <LiquidGlassInput
+                    label="Titre de la session"
+                    placeholder="Ex: Introduction aux fondations"
+                    value={newSession.title}
+                    onChange={(e) => setNewSession(prev => ({ ...prev, title: e.target.value }))}
+                    icon={<Video className="w-5 h-5" />}
+                  />
+                  
+                  <LiquidGlassSelect
+                    label="Cours associé"
+                    placeholder="Sélectionner un cours"
+                    value={newSession.course}
+                    onChange={(e) => setNewSession(prev => ({ ...prev, course: e.target.value }))}
+                    options={courseOptions}
+                    icon={<Calendar className="w-5 h-5" />}
+                  />
+                </div>
 
-            {selectedSession.requirements.length > 0 && (
-              <div>
-                <h4 className="font-bold text-[#111827] mb-3">Prérequis</h4>
-                <ul className="space-y-2">
-                  {selectedSession.requirements.map((req, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <span className="text-[#0453cb] mt-1">•</span>
-                      <span className="text-[#6b7280] font-medium">{req}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <LiquidGlassInput
+                    label="Date"
+                    type="date"
+                    value={newSession.date}
+                    onChange={(e) => setNewSession(prev => ({ ...prev, date: e.target.value }))}
+                    icon={<Calendar className="w-5 h-5" />}
+                  />
+                  
+                  <LiquidGlassInput
+                    label="Heure"
+                    type="time"
+                    value={newSession.time}
+                    onChange={(e) => setNewSession(prev => ({ ...prev, time: e.target.value }))}
+                    icon={<Clock className="w-5 h-5" />}
+                  />
+                  
+                  <LiquidGlassSelect
+                    label="Plateforme"
+                    value={newSession.platform}
+                    onChange={(e) => setNewSession(prev => ({ ...prev, platform: e.target.value as any }))}
+                    options={platforms}
+                    icon={<Video className="w-5 h-5" />}
+                  />
+                </div>
               </div>
-            )}
-
-            <div className="bg-[#10b981]/5 border border-[#10b981]/20 p-4 rounded-xl">
-              <h4 className="font-bold text-[#111827] mb-3">Lien de connexion</h4>
-              <div className="flex gap-3">
-                <code className="flex-1 bg-[#ffffff] p-3 rounded-lg text-sm border font-medium">
-                  {selectedSession.meetingLink}
-                </code>
-                <button className="px-4 py-2 bg-[#10b981] text-white rounded-lg hover:bg-[#059669] transition-colors font-semibold">
-                  <Copy className="w-4 h-4" />
-                </button>
+              
+              <div className="flex space-x-4 mt-8">
+                <LiquidGlassButton
+                  variant="secondary"
+                  className="flex-1"
+                  onClick={() => setIsCreateModalOpen(false)}
+                >
+                  Annuler
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  variant="primary"
+                  className="flex-1"
+                  onClick={createSession}
+                  disabled={!newSession.title || !newSession.date || !newSession.time}
+                >
+                  Planifier
+                </LiquidGlassButton>
               </div>
-            </div>
-          </div>
-        )}
-      </KlassciModal>
-    </div>
+            </LiquidGlassCard>
+          </motion.div>
+        </div>
+      )}
+    </LiquidGlassBackground>
   )
 }
